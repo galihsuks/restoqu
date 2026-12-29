@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { useEffect, useState } from "react";
 import {
     FaArrowLeftLong,
@@ -33,8 +34,8 @@ const Login = () => {
     const handeSubmit = (e) => {
         e.preventDefault();
         (async () => {
-            const fetchAuth = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/auth/login`,
+            const fetchAuth = await apiFetch(
+                `/auth/login`,
                 {
                     method: "post",
                     headers: {
@@ -44,17 +45,17 @@ const Login = () => {
                 }
             );
             const authJson = await fetchAuth.json();
-            if (authJson.error) {
+            if (!authJson.success) {
                 setError(authJson.message);
                 return;
             }
 
-            const fetchCart = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/cart`,
+            const fetchCart = await apiFetch(
+                `/cart`,
                 {
                     method: "get",
                     headers: {
-                        Authorization: `Bearer ${authJson.token}`,
+                        Authorization: `Bearer ${authJson.data.token}`,
                         "Content-type": "application/json",
                     },
                 }
@@ -62,14 +63,14 @@ const Login = () => {
             const cartJson = await fetchCart.json();
 
             setUser({
-                token: authJson.token,
-                full_name: authJson.user.full_name,
-                email: authJson.user.email,
-                _id: authJson.user._id,
-                role: authJson.user.role,
+                token: authJson.data.token,
+                full_name: authJson.data.user.full_name,
+                email: authJson.data.user.email,
+                _id: authJson.data.user._id,
+                role: authJson.data.user.role,
             });
-            setCart(cartJson);
-            navigator(authJson.user.role == "user" ? "/" : "/admin/product");
+            setCart(cartJson.data ?? []);
+            navigator(authJson.data.user.role == "user" ? "/" : "/admin/product");
         })();
     };
 

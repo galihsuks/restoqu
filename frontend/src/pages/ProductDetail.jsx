@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { useEffect, useState } from "react";
 import { FaArrowRightLong, FaCheck, FaMinus, FaPlus } from "react-icons/fa6";
 import { IoCartOutline } from "react-icons/io5";
@@ -17,14 +18,14 @@ const ProductDetail = () => {
 
     useEffect(() => {
         (async () => {
-            const fetchProduct = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/product/${id_product}`
+            const fetchProduct = await apiFetch(
+                `/products/${id_product}`
             );
             const productsJson = await fetchProduct.json();
             console.log(productsJson);
             if (fetchProduct.status == 200) {
-                setProduct(productsJson.product);
-                setProducts(productsJson.products);
+                setProduct(productsJson.data.product);
+                setProducts(productsJson.data.products);
             }
         })();
     }, [id_product]);
@@ -50,8 +51,8 @@ const ProductDetail = () => {
     const fetchCart = async (body) => {
         console.log();
         if (!userToken) return navigator("/login");
-        const responseFetch = await fetch(
-            `${import.meta.env.VITE_BACKEND_URL}/api/cart`,
+        const responseFetch = await apiFetch(
+            `/cart`,
             {
                 method: "put",
                 headers: {
@@ -64,10 +65,10 @@ const ProductDetail = () => {
             }
         );
         const cartJson = await responseFetch.json();
-        if (cartJson.error) {
+        if (!cartJson.success) {
             return setError(cartJson.message);
         }
-        setCart(cartJson);
+        setCart(cartJson.data);
     };
 
     const handleAddCart = (product_id) => {

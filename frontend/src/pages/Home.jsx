@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaArrowRightLong } from "react-icons/fa6";
@@ -10,8 +11,8 @@ const Home = () => {
 
     useEffect(() => {
         (async () => {
-            const fetchProduct = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/product`
+            const fetchProduct = await apiFetch(
+                `/products?tags=Favorit`
             );
             const productsJson = await fetchProduct.json();
             if (fetchProduct.status == 200) {

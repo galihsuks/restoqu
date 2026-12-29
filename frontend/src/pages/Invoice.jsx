@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { FaArrowRightLong, FaChevronRight } from "react-icons/fa6";
 import useUserStore from "../../store/userStore";
 import { useEffect, useState } from "react";
@@ -9,15 +10,15 @@ import { MdOutlinePayments } from "react-icons/md";
 
 const Invoice = () => {
     const { order_id } = useParams();
-    const { userToken } = useUserStore();
+    const { userToken, userRole } = useUserStore();
     const [error, setError] = useState("");
     const navigator = useNavigate();
     const [invoice, setInvoice] = useState(null);
 
     useEffect(() => {
         (async () => {
-            const fetchInvoice = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/invoice/${order_id}`,
+            const fetchInvoice = await apiFetch(
+                `/orders/${order_id}/invoice`,
                 {
                     method: "get",
                     headers: {
@@ -28,12 +29,12 @@ const Invoice = () => {
             );
             const resInvoice = await fetchInvoice.json();
             console.log("respons invoice");
-            console.log(resInvoice);
-            if (resInvoice.error) {
+
+            if (!resInvoice.success) {
                 setError(resInvoice.message);
                 return;
             }
-            setInvoice(resInvoice);
+            setInvoice(resInvoice.data);
         })();
     }, []);
 
@@ -86,32 +87,26 @@ const Invoice = () => {
     };
 
     const handleSudahBayar = async () => {
-        const responseFetch = await fetch(
-            `${import.meta.env.VITE_BACKEND_URL}/api/order/${
+        const responseFetch = await apiFetch(
+            `/orders/${
                 invoice.order._id
-            }`,
+            }/payment-confirmations`,
             {
-                method: "put",
+                method: "post",
                 headers: {
                     Authorization: `Bearer ${userToken}`,
                     "Content-type": "application/json",
                 },
-                body: JSON.stringify({
-                    status: "processing",
-                }),
+
             }
         );
         const sudahBayar = await responseFetch.json();
-        if (sudahBayar.error) {
+        if (!sudahBayar.success) {
             return setError(sudahBayar.message);
         }
         setInvoice({
             ...invoice,
-            payment_status: "paid",
-            order: {
-                ...invoice.order,
-                status: "processing",
-            },
+            order: { ...invoice.order, payment_submitted_at: sudahBayar.data.payment_submitted_at },
         });
     };
 
@@ -249,7 +244,8 @@ const Invoice = () => {
                                             Customer Service kami
                                         </a>
                                     </p>
-                                    {invoice.payment_status ==
+                                    {invoice.order.payment_submitted_at && invoice.payment_status === "waiting_payment" && <p>Payment is awaiting verification.</p>}
+                                    {userRole === "user" && !invoice.order.payment_submitted_at && invoice.payment_status ==
                                         "waiting_payment" && (
                                         <button
                                             className="btn-outline-coklat mt-5"

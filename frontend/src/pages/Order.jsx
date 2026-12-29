@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { FaArrowRightLong, FaChevronRight } from "react-icons/fa6";
 import useUserStore from "../../store/userStore";
 import { useEffect, useState } from "react";
@@ -13,10 +14,13 @@ const Order = () => {
     const { setCart } = useCartStore();
     const [order, setOrder] = useState([]);
 
+    const [page, setPage] = useState(1);
+    const [pagination, setPagination] = useState(null);
+
     useEffect(() => {
         (async () => {
-            const fetchOrder = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/order`,
+            const fetchOrder = await apiFetch(
+                `/orders?page=${page}`,
                 {
                     method: "get",
                     headers: {
@@ -26,7 +30,7 @@ const Order = () => {
                 }
             );
             const resOrder = await fetchOrder.json();
-            if (resOrder.error) {
+            if (!resOrder.success) {
                 setError(resOrder.message);
                 return;
             }
@@ -38,8 +42,9 @@ const Order = () => {
                     };
                 })
             );
+            setPagination(resOrder.pagination);
         })();
-    }, []);
+    }, [page]);
 
     useEffect(() => {
         console.log(order);
@@ -47,8 +52,8 @@ const Order = () => {
 
     const handleLogout = () => {
         (async () => {
-            const fetchAuth = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/auth/logout`,
+            const fetchAuth = await apiFetch(
+                `/auth/logout`,
                 {
                     method: "post",
                     headers: {
@@ -58,7 +63,7 @@ const Order = () => {
                 }
             );
             const authJson = await fetchAuth.json();
-            if (authJson.error) {
+            if (!authJson.success) {
                 setError(authJson.message);
                 return;
             }
@@ -411,6 +416,14 @@ const Order = () => {
                                 </div>
                             ))}
                         </div>
+
+                        {pagination?.total_pages > 1 && (
+                            <nav aria-label="Order pages" className="flex gap-3 my-4">
+                                <button disabled={!pagination.has_prev} onClick={() => setPage(page - 1)}>Previous</button>
+                                <span>{pagination.page} / {pagination.total_pages}</span>
+                                <button disabled={!pagination.has_next} onClick={() => setPage(page + 1)}>Next</button>
+                            </nav>
+                        )}
                         {window.innerWidth <= 700 && (
                             <button
                                 className="btn-coklat mt-5"

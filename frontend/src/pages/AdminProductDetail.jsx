@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { useEffect, useState } from "react";
 import { FaChevronDown, FaPlus } from "react-icons/fa6";
 import { IoClose } from "react-icons/io5";
@@ -47,26 +48,24 @@ const AdminProductDetail = () => {
     useEffect(() => {
         if (product_id) {
             (async () => {
-                const fetchProduct = await fetch(
-                    `${
-                        import.meta.env.VITE_BACKEND_URL
-                    }/api/product/${product_id}`
+                const fetchProduct = await apiFetch(
+                    `/products/${product_id}`
                 );
                 const productsJson = await fetchProduct.json();
                 console.log(productsJson);
                 if (fetchProduct.status == 200) {
                     setFormData({
-                        name: productsJson.product.name,
-                        price: productsJson.product.price,
-                        description: productsJson.product.description,
-                        category: productsJson.product.category.name,
-                        tags: productsJson.product.tags.map((e) => {
+                        name: productsJson.data.product.name,
+                        price: productsJson.data.product.price,
+                        description: productsJson.data.product.description,
+                        category: productsJson.data.product.category?.name ?? "",
+                        tags: productsJson.data.product.tags.map((e) => {
                             return e.name;
                         }),
                     });
                     setImage(
                         `${import.meta.env.VITE_BACKEND_URL}/image/${
-                            productsJson.product.image_url
+                            productsJson.data.product.image_url
                         }`
                     );
                 }
@@ -91,6 +90,7 @@ const AdminProductDetail = () => {
         const form = new FormData();
         for (const key in formData) {
             if (Array.isArray(formData[key])) {
+                if (!formData[key].length) form.append("clear_tags", "true");
                 formData[key].forEach((item) => {
                     form.append(`${key}[]`, item);
                 });
@@ -103,12 +103,12 @@ const AdminProductDetail = () => {
         }
 
         (async () => {
-            const responseFetch = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/product${
+            const responseFetch = await apiFetch(
+                `/products${
                     product_id ? `/${product_id}` : ""
                 }`,
                 {
-                    method: product_id ? "put" : "post",
+                    method: product_id ? "patch" : "post",
                     headers: {
                         Authorization: `Bearer ${userToken}`,
                     },
@@ -117,14 +117,10 @@ const AdminProductDetail = () => {
             );
             const productJson = await responseFetch.json();
             console.log(productJson);
-            if (productJson.error) {
+            if (!productJson.success) {
                 return setError(productJson.message);
             }
-            setMessage(
-                `Produk ${productJson.name} berhasil di${
-                    product_id ? "update" : "tambahkan"
-                }`
-            );
+            setMessage(productJson.message);
             navigator("/admin/product");
         })();
     };
