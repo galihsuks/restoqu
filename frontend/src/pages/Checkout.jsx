@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { useEffect, useState } from "react";
 import {
     FaArrowRightLong,
@@ -33,7 +34,7 @@ const Checkout = () => {
     });
     const [formActive, setFormActive] = useState(false);
     const [formDataOrder, setFormDataOrder] = useState({
-        delivery_fee: 15000,
+        delivery_fee: null,
         delivery_address: "",
     });
     const [loadingAddress, setLoadingAddress] = useState(false);
@@ -49,13 +50,13 @@ const Checkout = () => {
         if (formActive && provinsi.length == 0) {
             (async () => {
                 setLoadingAddress(true);
-                const fetchProvinsi = await fetch(
-                    `${import.meta.env.VITE_BACKEND_URL}/ext/provinsi`
+                const fetchProvinsi = await apiFetch(
+                    `/regions/provinces`
                 );
                 const resProvinsi = await fetchProvinsi.json();
                 console.log(resProvinsi);
                 setLoadingAddress(false);
-                setProvinsi(resProvinsi.rajaongkir.results);
+                setProvinsi(resProvinsi.data ?? []);
             })();
         }
         if (!editAlamat) {
@@ -87,8 +88,11 @@ const Checkout = () => {
     useEffect(() => {
         if (cart.length == 0) navigator("/product");
         (async () => {
-            const resAddresses = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/delivery-address`,
+            const config = await apiFetch("/health").then((response) => response.json());
+            if (!config.success) return setError(config.message);
+            setFormDataOrder((order) => ({ ...order, delivery_fee: config.data.delivery_fee }));
+            const resAddresses = await apiFetch(
+                `/delivery-addresses`,
                 {
                     method: "get",
                     headers: {
@@ -98,18 +102,18 @@ const Checkout = () => {
                 }
             );
             const resAddressesJson = await resAddresses.json();
-            console.log(resAddressesJson);
-            setAddresses(resAddressesJson.data);
+
+            setAddresses(resAddressesJson.data ?? []);
         })();
     }, []);
 
-    useState(() => {
+    useEffect(() => {
         setTotal(
             cart.reduce((prev, curr) => {
                 return prev + curr.qty * curr.price;
             }, 0) + formDataOrder.delivery_fee
         );
-    }, [cart]);
+    }, [cart, formDataOrder.delivery_fee]);
 
     useEffect(() => {
         if (formDataAlamat.provinsi && !editAlamat) {
@@ -124,14 +128,12 @@ const Checkout = () => {
             });
             (async () => {
                 setLoadingAddress(true);
-                const fetchKbupaten = await fetch(
-                    `${
-                        import.meta.env.VITE_BACKEND_URL
-                    }/ext/kabupaten?provinsi=${formDataAlamat.provinsi}`
+                const fetchKbupaten = await apiFetch(
+                    `/regions/regencies?province_code=${formDataAlamat.provinsi}`
                 );
                 const resKabupaten = await fetchKbupaten.json();
                 setLoadingAddress(false);
-                setKabupaten(resKabupaten.rajaongkir.results);
+                setKabupaten(resKabupaten.data ?? []);
             })();
         }
     }, [formDataAlamat.provinsi]);
@@ -146,14 +148,12 @@ const Checkout = () => {
             });
             (async () => {
                 setLoadingAddress(true);
-                const fetchKecamatan = await fetch(
-                    `${
-                        import.meta.env.VITE_BACKEND_URL
-                    }/ext/kecamatan?kabupaten=${formDataAlamat.kabupaten}`
+                const fetchKecamatan = await apiFetch(
+                    `/regions/districts?regency_code=${formDataAlamat.kabupaten}`
                 );
                 const resKecamatan = await fetchKecamatan.json();
                 setLoadingAddress(false);
-                setKecamatan(resKecamatan.rajaongkir.results);
+                setKecamatan(resKecamatan.data ?? []);
             })();
         }
     }, [formDataAlamat.kabupaten]);
@@ -166,26 +166,22 @@ const Checkout = () => {
             });
             (async () => {
                 setLoadingAddress(true);
-                const fetchKelurahan = await fetch(
-                    `${
-                        import.meta.env.VITE_BACKEND_URL
-                    }/ext/kelurahan?kecamatan=${encodeURI(
+                const fetchKelurahan = await apiFetch(
+                    `/regions/villages?district_code=${encodeURI(
                         formDataAlamat.kecamatan
                     )}`
                 );
                 const resKelurahan = await fetchKelurahan.json();
                 setLoadingAddress(false);
-                setKelurahan(resKelurahan);
+                setKelurahan(resKelurahan.data ?? []);
             })();
         }
     }, [formDataAlamat.kecamatan]);
 
     const handleDeleteAddress = (idAddress) => {
         (async () => {
-            const fetchAddress = await fetch(
-                `${
-                    import.meta.env.VITE_BACKEND_URL
-                }/api/delivery-address/${idAddress}`,
+            const fetchAddress = await apiFetch(
+                `/delivery-addresses/${idAddress}`,
                 {
                     method: "delete",
                     headers: {
@@ -195,7 +191,7 @@ const Checkout = () => {
                 }
             );
             const resAddress = await fetchAddress.json();
-            if (resAddress.error) {
+            if (!resAddress.success) {
                 return setError(resAddress.message);
             }
             setAddresses(addresses.filter((a) => a._id != idAddress));
@@ -213,12 +209,12 @@ const Checkout = () => {
         e.preventDefault();
         if (editAlamat) {
             (async () => {
-                const fetchAddress = await fetch(
-                    `${import.meta.env.VITE_BACKEND_URL}/api/delivery-address/${
+                const fetchAddress = await apiFetch(
+                    `/delivery-addresses/${
                         editAlamat._id
                     }`,
                     {
-                        method: "put",
+                        method: "patch",
                         headers: {
                             Authorization: `Bearer ${userToken}`,
                             "Content-type": "application/json",
@@ -234,10 +230,10 @@ const Checkout = () => {
                     }
                 );
                 const resAddress = await fetchAddress.json();
-                if (resAddress.error) {
+                if (!resAddress.success) {
                     return setError(resAddress.message);
                 }
-                console.log(resAddress);
+
                 setAddresses(
                     addresses.map((a) => {
                         if (a._id == editAlamat._id) {
@@ -257,20 +253,20 @@ const Checkout = () => {
             })();
         } else {
             const provinsiSelected = provinsi.find(
-                (p) => p.province_id == formDataAlamat.provinsi
+                (p) => p.code == formDataAlamat.provinsi
             );
             const kabupatenSelected = kabupaten.find(
-                (p) => p.city_id == formDataAlamat.kabupaten
+                (p) => p.code == formDataAlamat.kabupaten
             );
             const kecamatanSelected = kecamatan.find(
-                (p) => p.subdistrict_name == formDataAlamat.kecamatan
+                (p) => p.code == formDataAlamat.kecamatan
             );
             const kelurahanSelected = kelurahan.find(
-                (p) => p.KodePos == formDataAlamat.kelurahan
+                (p) => p.code == formDataAlamat.kelurahan
             );
             (async () => {
-                const fetchAddress = await fetch(
-                    `${import.meta.env.VITE_BACKEND_URL}/api/delivery-address`,
+                const fetchAddress = await apiFetch(
+                    `/delivery-addresses`,
                     {
                         method: "post",
                         headers: {
@@ -278,21 +274,21 @@ const Checkout = () => {
                             "Content-type": "application/json",
                         },
                         body: JSON.stringify({
-                            nama: `${formDataAlamat.detail} ${kelurahanSelected.DesaKelurahan}, ${kecamatanSelected.subdistrict_name}, ${kabupatenSelected.city_name}, ${provinsiSelected.province} ${kelurahanSelected.KodePos}`,
-                            kelurahan: kelurahanSelected.DesaKelurahan,
-                            kecamatan: kecamatanSelected.subdistrict_name,
-                            kabupaten: kabupatenSelected.city_name,
-                            provinsi: provinsiSelected.province,
+                            nama: `${formDataAlamat.detail} ${kelurahanSelected.name}, ${kecamatanSelected.name}, ${kabupatenSelected.name}, ${provinsiSelected.name} ${formDataAlamat.kodepos}`,
+                            kelurahan: kelurahanSelected.name,
+                            kecamatan: kecamatanSelected.name,
+                            kabupaten: kabupatenSelected.name,
+                            provinsi: provinsiSelected.name,
                             detail: formDataAlamat.detail,
                         }),
                     }
                 );
                 const resAddress = await fetchAddress.json();
-                if (resAddress.error) {
+                if (!resAddress.success) {
                     return setError(resAddress.message);
                 }
-                console.log(resAddress);
-                setAddresses([...addresses, resAddress]);
+
+                setAddresses([...addresses, resAddress.data]);
                 setFormActive(false);
             })();
         }
@@ -307,20 +303,20 @@ const Checkout = () => {
 
     const submitOrder = () => {
         (async () => {
-            const fetchOrder = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/order`,
+            const fetchOrder = await apiFetch(
+                `/orders`,
                 {
                     method: "post",
                     headers: {
                         Authorization: `Bearer ${userToken}`,
                         "Content-type": "application/json",
                     },
-                    body: JSON.stringify(formDataOrder),
+                    body: JSON.stringify({ delivery_address: formDataOrder.delivery_address }),
                 }
             );
             const resOrder = await fetchOrder.json();
-            console.log(resOrder);
-            if (resOrder.error) {
+
+            if (!resOrder.success) {
                 return setError(resOrder.message);
             }
             setCart([]);
@@ -516,9 +512,9 @@ const Checkout = () => {
                                                 {provinsi.map((p, ind_p) => (
                                                     <option
                                                         key={ind_p}
-                                                        value={p.province_id}
+                                                        value={p.code}
                                                     >
-                                                        {p.province}
+                                                        {p.name}
                                                     </option>
                                                 ))}
                                             </select>
@@ -564,9 +560,9 @@ const Checkout = () => {
                                                 {kabupaten.map((p, ind_p) => (
                                                     <option
                                                         key={ind_p}
-                                                        value={p.city_id}
+                                                        value={p.code}
                                                     >
-                                                        {p.city_name}
+                                                        {p.name}
                                                     </option>
                                                 ))}
                                             </select>
@@ -614,11 +610,9 @@ const Checkout = () => {
                                                 {kecamatan.map((p, ind_p) => (
                                                     <option
                                                         key={ind_p}
-                                                        value={
-                                                            p.subdistrict_name
-                                                        }
+                                                        value={p.code}
                                                     >
-                                                        {p.subdistrict_name}
+                                                        {p.name}
                                                     </option>
                                                 ))}
                                             </select>
@@ -651,6 +645,7 @@ const Checkout = () => {
                                                         ...formDataAlamat,
                                                         kelurahan:
                                                             e.target.value,
+                                                        kodepos: kelurahan.find((v) => v.code === e.target.value)?.postal_code ?? "",
                                                     });
                                                 }}
                                             >
@@ -664,9 +659,9 @@ const Checkout = () => {
                                                 {kelurahan.map((p, ind_p) => (
                                                     <option
                                                         key={ind_p}
-                                                        value={p.KodePos}
+                                                        value={p.code}
                                                     >
-                                                        {p.DesaKelurahan}
+                                                        {p.name}
                                                     </option>
                                                 ))}
                                             </select>
@@ -674,7 +669,7 @@ const Checkout = () => {
                                     </div>
                                 </div>
                                 <div className="flex gap-4 mb-3">
-                                    {editAlamat && (
+                                    {(editAlamat || formDataAlamat.kelurahan) && (
                                         <div
                                             className="formulir"
                                             style={{ flex: 1 }}
@@ -683,7 +678,7 @@ const Checkout = () => {
                                             <input
                                                 type="text"
                                                 required
-                                                placeholder="Nama Jalan, Nomor rumah, RT-RW"
+                                                placeholder="12345" pattern="[0-9]{5}"
                                                 value={formDataAlamat.kodepos}
                                                 onChange={(e) => {
                                                     setFormDataAlamat({
@@ -783,7 +778,7 @@ const Checkout = () => {
                                     <td className="font-semibold">
                                         Biaya ongkir
                                     </td>
-                                    <td className="harga">Rp 15.000</td>
+                                    <td className="harga">Rp {formDataOrder.delivery_fee?.toLocaleString("id-ID") ?? "…"}</td>
                                 </tr>
                                 <tr className="text-ungu">
                                     <td className="font-semibold">Total</td>
@@ -798,7 +793,7 @@ const Checkout = () => {
                                 submitOrder();
                             }}
                             className={`${
-                                formDataOrder.delivery_fee > 0 &&
+                                formDataOrder.delivery_fee !== null &&
                                 formDataOrder.delivery_address != ""
                                     ? "btn-coklat"
                                     : "text-gray-500"
@@ -806,14 +801,14 @@ const Checkout = () => {
                             style={{
                                 width: "100%",
                                 pointerEvents:
-                                    formDataOrder.delivery_fee > 0 &&
+                                    formDataOrder.delivery_fee !== null &&
                                     formDataOrder.delivery_address != ""
                                         ? "all"
                                         : "none",
                             }}
                         >
                             <p className="text-center">Bayar</p>
-                            {formDataOrder.delivery_fee > 0 &&
+                            {formDataOrder.delivery_fee !== null &&
                                 formDataOrder.delivery_address != "" && (
                                     <FaArrowRightLong />
                                 )}

@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { useEffect, useState } from "react";
 import Alert from "../components/Alert";
 import useUserStore from "../../store/userStore";
@@ -18,10 +19,13 @@ const AdminOrder = () => {
         value: "",
     });
 
+    const [page, setPage] = useState(1);
+    const [pagination, setPagination] = useState(null);
+
     useEffect(() => {
         (async () => {
-            const fetchOrder = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/order`,
+            const fetchOrder = await apiFetch(
+                `/orders?page=${page}`,
                 {
                     method: "get",
                     headers: {
@@ -31,13 +35,14 @@ const AdminOrder = () => {
                 }
             );
             const resOrder = await fetchOrder.json();
-            if (resOrder.error) {
+            if (!resOrder.success) {
                 setPesan(resOrder.message);
                 return;
             }
             setOrders(resOrder.data);
+            setPagination(resOrder.pagination);
         })();
-    }, []);
+    }, [page]);
 
     useEffect(() => {
         console.log(orderSelected);
@@ -87,12 +92,12 @@ const AdminOrder = () => {
 
     const handleUpdateStatus = (value) => {
         (async () => {
-            const fetchOrder = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/order/${
+            const fetchOrder = await apiFetch(
+                `/orders/${
                     orderSelected._id
-                }`,
+                }/status`,
                 {
-                    method: "put",
+                    method: "patch",
                     headers: {
                         Authorization: `Bearer ${userToken}`,
                         "Content-type": "application/json",
@@ -101,15 +106,11 @@ const AdminOrder = () => {
                 }
             );
             const resOrder = await fetchOrder.json();
-            if (resOrder.error) {
+            if (!resOrder.success) {
                 setPesan(resOrder.message);
                 return;
             }
-            setPesan(
-                `Status order ${`0000${orderSelected.order_number}`.slice(
-                    -5
-                )} telah diupdate`
-            );
+            setPesan(resOrder.message);
             setOrders(
                 orders.map((o) => {
                     if (o._id == orderSelected._id) {
@@ -169,7 +170,7 @@ const AdminOrder = () => {
                                     }}
                                 >
                                     {statusArr.map((c, ind_c) => (
-                                        <option key={ind_c} value={c}>
+                                        <option key={ind_c} value={c} disabled={ind_c !== statusArr.indexOf(orderSelected.status) + 1}>
                                             {c}
                                         </option>
                                     ))}
@@ -437,13 +438,21 @@ const AdminOrder = () => {
                                                         o.status
                                                     )}`}
                                                 >
-                                                    {o.status.replace("_", " ")}
+                                                    {o.status === "waiting_payment" && o.payment_submitted_at ? "Payment submitted" : o.status.replace("_", " ")}
                                                 </div>
                                             </td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
+                        {pagination?.total_pages > 1 && (
+                            <nav aria-label="Order pages" className="flex gap-3 my-4">
+                                <button disabled={!pagination.has_prev} onClick={() => setPage(page - 1)}>Previous</button>
+                                <span>{pagination.page} / {pagination.total_pages}</span>
+                                <button disabled={!pagination.has_next} onClick={() => setPage(page + 1)}>Next</button>
+                            </nav>
+                        )}
+
                         </div>
                     </div>
                 </div>

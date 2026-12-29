@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { FaArrowRightLong } from "react-icons/fa6";
 import useUserStore from "../../store/userStore";
 import { useState } from "react";
@@ -12,8 +13,8 @@ const Account = () => {
 
     const handleLogout = () => {
         (async () => {
-            const fetchAuth = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/auth/logout`,
+            const fetchAuth = await apiFetch(
+                `/auth/logout`,
                 {
                     method: "post",
                     headers: {
@@ -23,7 +24,7 @@ const Account = () => {
                 }
             );
             const authJson = await fetchAuth.json();
-            if (authJson.error) {
+            if (!authJson.success) {
                 setError(authJson.message);
                 return;
             }

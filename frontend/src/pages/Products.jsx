@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { GoDotFill } from "react-icons/go";
@@ -34,14 +35,14 @@ const categoriesItem = [
 const Products = () => {
     const [products, setProducts] = useState({
         data: [],
-        count: 0,
+        pagination: { total_pages: 0, has_next: false },
     });
     const { getMessage, message } = useMessageStore();
     // const categorySelectedFromHome = useRef(getMessage());
     const [category, setCategory] = useState(message == "" ? "All" : message);
     const [tags, setTags] = useState([]);
     const [pag, setPag] = useState({
-        skip: 1,
+        skip: 0,
         limit: 9,
     });
     const [numberPag, setNumberPag] = useState([]);
@@ -67,27 +68,25 @@ const Products = () => {
         if (firstRender.current) {
             setPag({ ...pag, skip: 0 });
             (async () => {
-                let url = `${
-                    import.meta.env.VITE_BACKEND_URL
-                }/api/product?skip=0&limit=${pag.limit}${
-                    findProductParams ? `&q=${findProductParams}` : ""
+                let url = `/products?page=1&page_size=${pag.limit}${
+                    findProductParams ? `&keywords=${encodeURIComponent(findProductParams)}` : ""
                 }`;
                 if (category != "All") {
                     url += `&category=${encodeURI(category)}`;
                 }
                 if (tags.length > 0) {
                     tags.forEach((t) => {
-                        url += `&tags[]=${encodeURI(t)}`;
+                        url += `&tags=${encodeURI(t)}`;
                     });
                 }
-                const fetchProduct = await fetch(url);
+                const fetchProduct = await apiFetch(url);
                 const productsJson = await fetchProduct.json();
                 if (fetchProduct.status == 200) {
                     setProducts(productsJson);
                     let angka = [];
                     for (
                         let i = 1;
-                        i <= Math.ceil(productsJson.count / pag.limit);
+                        i <= productsJson.pagination.total_pages;
                         i++
                     ) {
                         angka.push(i);
@@ -100,27 +99,25 @@ const Products = () => {
 
     useEffect(() => {
         (async () => {
-            let url = `${import.meta.env.VITE_BACKEND_URL}/api/product?skip=${
-                pag.skip
-            }&limit=${pag.limit}${
-                findProductParams ? `&q=${findProductParams}` : ""
+            let url = `/products?page=${Math.floor(pag.skip / pag.limit) + 1}&page_size=${pag.limit}${
+                findProductParams ? `&keywords=${encodeURIComponent(findProductParams)}` : ""
             }`;
             if (category != "All") {
                 url += `&category=${encodeURI(category)}`;
             }
             if (tags.length > 0) {
                 tags.forEach((t) => {
-                    url += `&tags[]=${encodeURI(t)}`;
+                    url += `&tags=${encodeURI(t)}`;
                 });
             }
-            const fetchProduct = await fetch(url);
+            const fetchProduct = await apiFetch(url);
             const productsJson = await fetchProduct.json();
             if (fetchProduct.status == 200) {
                 setProducts(productsJson);
                 let angka = [];
                 for (
                     let i = 1;
-                    i <= Math.ceil(productsJson.count / pag.limit);
+                    i <= productsJson.pagination.total_pages;
                     i++
                 ) {
                     angka.push(i);
@@ -368,12 +365,7 @@ const Products = () => {
                                             className="item"
                                             onClick={() => {
                                                 if (
-                                                    pag.skip <
-                                                    Math.floor(
-                                                        products.count /
-                                                            pag.limit
-                                                    ) *
-                                                        pag.limit
+                                                    products.pagination.has_next
                                                 ) {
                                                     console.log({
                                                         ...pag,

@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import useUserStore from "../../store/userStore";
 import { MdFastfood } from "react-icons/md";
@@ -14,8 +15,8 @@ const AdminNavbar = () => {
 
     const handleLogout = () => {
         (async () => {
-            const fetchAuth = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/auth/logout`,
+            const fetchAuth = await apiFetch(
+                `/auth/logout`,
                 {
                     method: "post",
                     headers: {
@@ -25,7 +26,7 @@ const AdminNavbar = () => {
                 }
             );
             const authJson = await fetchAuth.json();
-            if (authJson.error) {
+            if (!authJson.success) {
                 console.error(authJson.message);
                 return;
             }

@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { useEffect, useState } from "react";
 import {
     FaArrowLeftLong,
@@ -21,10 +22,10 @@ const Regist = () => {
 
     const handeSubmit = (e) => {
         e.preventDefault();
-        console.log(formData);
+
         (async () => {
-            const fetchAuth = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/auth/register`,
+            const fetchAuth = await apiFetch(
+                `/auth/register`,
                 {
                     method: "post",
                     headers: {
@@ -34,11 +35,11 @@ const Regist = () => {
                 }
             );
             const authJson = await fetchAuth.json();
-            if (authJson.error) {
+            if (!authJson.success) {
                 setError(authJson.message);
                 return;
             }
-            setMessage("Berhasil mendaftar! Sekarang login dengan akun barumu");
+            setMessage(authJson.message);
             navigator("/login");
         })();
     };

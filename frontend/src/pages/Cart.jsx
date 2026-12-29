@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { useEffect, useState } from "react";
 import { FaArrowRightLong, FaCheck, FaMinus, FaPlus } from "react-icons/fa6";
 import { IoCartOutline } from "react-icons/io5";
@@ -13,8 +14,8 @@ const Cart = () => {
     const { userToken } = useUserStore();
 
     const fetchCart = async (body) => {
-        const responseFetch = await fetch(
-            `${import.meta.env.VITE_BACKEND_URL}/api/cart`,
+        const responseFetch = await apiFetch(
+            `/cart`,
             {
                 method: "put",
                 headers: {
@@ -27,15 +28,15 @@ const Cart = () => {
             }
         );
         const cartJson = await responseFetch.json();
-        if (cartJson.error) {
+        if (!cartJson.success) {
             return setError(cartJson.message);
         }
         setTotal(
-            cartJson.reduce((prev, curr) => {
+            cartJson.data.reduce((prev, curr) => {
                 return prev + curr.qty * curr.price;
             }, 0)
         );
-        setCart(cartJson);
+        setCart(cartJson.data);
     };
 
     const handleAddCart = (product_id) => {

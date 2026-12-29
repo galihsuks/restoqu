@@ -1,3 +1,4 @@
+import { apiFetch } from "../api/client";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FaChevronLeft, FaChevronRight, FaPlus } from "react-icons/fa6";
 import { useEffect, useState } from "react";
@@ -15,7 +16,7 @@ const AdminProduct = () => {
     const findProductParams = queryParmas.get("q");
     const [products, setProducts] = useState({
         data: [],
-        count: 0,
+        pagination: { total_pages: 0, has_next: false },
     });
     const [numberPag, setNumberPag] = useState([]);
     const [pesan, setPesan] = useState(null);
@@ -31,18 +32,16 @@ const AdminProduct = () => {
     useEffect(() => {
         console.log(`Pagination : ${pagination}`);
         (async () => {
-            let url = `${
-                import.meta.env.VITE_BACKEND_URL
-            }/api/product?skip=${pagination}&limit=${10}${
-                findProductParams ? `&q=${findProductParams}` : ""
+            let url = `/products?page=${Math.floor(pagination / 10) + 1}&page_size=${10}${
+                findProductParams ? `&keywords=${encodeURIComponent(findProductParams)}` : ""
             }`;
-            const fetchProduct = await fetch(url);
+            const fetchProduct = await apiFetch(url);
             const productsJson = await fetchProduct.json();
             if (fetchProduct.status == 200) {
                 console.log(productsJson);
                 setProducts(productsJson);
                 let angka = [];
-                for (let i = 1; i <= Math.ceil(productsJson.count / 10); i++) {
+                for (let i = 1; i <= productsJson.pagination.total_pages; i++) {
                     angka.push(i);
                 }
                 setNumberPag(angka);
@@ -53,8 +52,8 @@ const AdminProduct = () => {
 
     const handleDelete = () => {
         (async () => {
-            const responseFetch = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/product/${
+            const responseFetch = await apiFetch(
+                `/products/${
                     alert.productId
                 }`,
                 {
@@ -67,10 +66,10 @@ const AdminProduct = () => {
             const productJson = await responseFetch.json();
             console.log("berhasil hapus");
             console.log(productJson);
-            if (productJson.error) {
+            if (!productJson.success) {
                 return setPesan(productJson.message);
             }
-            setMessage(`Produk ${productJson.name} berhasil di hapus`);
+            setMessage(productJson.message);
             navigator(0);
         })();
     };
@@ -240,8 +239,7 @@ const AdminProduct = () => {
                                 className="item"
                                 onClick={() => {
                                     if (
-                                        pagination <
-                                        Math.floor(products.count / 10) * 10
+                                        products.pagination.has_next
                                     ) {
                                         console.log(pagination + 10);
                                         setPagination(pagination + 10);
