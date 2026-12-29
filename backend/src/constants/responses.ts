@@ -51,7 +51,7 @@ export class AppError extends Error {
     }
 }
 
-export function found<T>(item: T | null | undefined): T {
+export function found<T>(item: T): NonNullable<T> {
     if (item == null) throw new AppError("NOT_FOUND");
     return item;
 }

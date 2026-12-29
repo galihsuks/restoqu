@@ -6,8 +6,11 @@ export async function serialize<T>(key: string, task: () => Promise<T>) {
     const prior = pending.get(key) ?? Promise.resolve();
     const current = prior.catch(() => undefined).then(task);
     pending.set(key, current);
-    try { return await current; }
-    finally { if (pending.get(key) === current) pending.delete(key); }
+    try {
+        return await current;
+    } finally {
+        if (pending.get(key) === current) pending.delete(key);
+    }
 }
 
 let transactional: boolean | undefined;
