@@ -17,10 +17,10 @@ For manual checks, the repository provides `npm run typecheck`, `npm run lint`, 
 
 - Existing MongoDB collection names, bcrypt password hashes, shipping snapshots and /image URLs are retained. New order and customer sequences start above the largest stored number. Avoid running the old and new writers concurrently.
 - Sign in again after upgrading. Legacy tokens are ignored. Accounts must have distinct email addresses (case-insensitive). Duplicate emails or duplicate category/tag names can prevent index creation. Back up existing data before upgrading.
-- Registration creates a customer. Admin access uses the existing admin role. On an empty database, provision an admin through your database administration workflow. Create categories and tags before uploading products. The current React form uses preset names.
+- Registration creates a customer. Admin access uses the existing admin role. On an empty database, provision an admin through your database administration workflow. Create categories and tags before uploading products. Run `npm run seed:catalog` from the backend directory to insert the five starter categories and ten tags, or use the Categories and Tags pages in the admin panel. The catalog seed is manual and independent of region seeding. Matching names are preserved case-insensitively. Re-running it restores missing starter names, including those renamed or deleted.
 - The server calculates shipping from DELIVERY_FEE in rupiah. Customer confirmation sets payment_submitted_at. Staff verify payment by moving the order from waiting_payment to processing. The remaining transitions are in_delivery and delivered. There is no automatic bank reconciliation.
 - Use a MongoDB replica set or sharded cluster for transactional writes. Standalone development uses per-process serialization and best-effort cleanup. A crash or multiple writers can leave partial records on standalone.
-- Store public/images/products and logs on persistent writable storage. Logs are local to each API instance.
+- Store public/images/products, public/images/categories and logs on persistent writable storage. Logs are local to each API instance.
 
 ## API reference
 
@@ -43,3 +43,11 @@ The date defaults to today in TIMEZONE (Asia/Jakarta). Both time bounds are incl
 The seeder reads [kode-wilayah-id 1.2.0](https://www.npmjs.com/package/kode-wilayah-id/v/1.2.0) (MIT package, 2025 BPS data) from installed dependencies. Codes are BPS strings of 2, 4, 7 and 10 digits. Province, regency, district and village records are upserted in batches of 500. Re-running the import keeps existing records that are absent from the package. No RajaOngkir account or external request is used during seeding or checkout. Postal codes may be missing and can be entered manually.
 
 GET /api/v1/regions/provinces starts the hierarchy. Pass province_code to /regions/regencies, regency_code to /regions/districts, and district_code to /regions/villages under /api/v1. Each lookup accepts keywords.
+
+## Product and category images
+
+Admin create and edit requests accept either an image file in the multipart field `image` (JPEG, PNG or WebP up to 5 MB) or a public HTTP(S) link in `image_url`. Omit both to keep the current image. Remote images are loaded directly by browsers. Local filenames are resolved relative to /image/.
+
+## Demo products
+
+Run `npm run seed:catalog` first if the starter categories and tags are missing. Then run `npm run seed:products` to add 20 sample dishes and drinks from `src/database/product.data.ts`. The script resolves category and tag names before writing products. Existing products with matching names are skipped case-insensitively. Renaming or deleting a starter product allows its original name to be inserted again. Images use public Unsplash links and are not copied to local storage.

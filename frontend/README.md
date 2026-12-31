@@ -1,12 +1,20 @@
-# React + Vite
+# Restoqu frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19, TypeScript, Vite, React Router, TanStack Query, Axios, Zustand, React Hook Form and Zod.
 
-Currently, two official plugins are available:
+## Local setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Use Node.js 22.14+ or Node.js 24. Run `npm ci` from this folder. Copy `.env.example` to `.env` and set `VITE_BACKEND_URL` to the API origin without `/api/v1`. The default is `http://localhost:3000`. Use the same hostname as the API and match the Vite origin with the backend's `FRONTEND_URL` so refresh cookies work.
 
-## Expanding the ESLint configuration
+Follow [backend setup](../backend/README.md) for MongoDB, region data and the existing admin role. Start the frontend with `npm run dev`. Production hosting must serve `index.html` for application routes.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Code organization
+
+- `src/routes` defines lazy routes and role guards. The API enforces authorization.
+- `src/pages` groups customer, authentication and admin pages. Keep feature-only components beside their pages.
+- `src/api` groups requests and React Query hooks by domain. Query keys are shared across lists and mutations.
+- `src/store` keeps the active session in memory. Reloading restores the session with the HttpOnly refresh cookie.
+- `src/interfaces` describes API responses. Form types come from `src/schemas`.
+- `src/styles` preserves the original SCSS cascade alongside Tailwind. Import the partials in `src/App.scss`.
+
+Manual commands include `npm run typecheck`, `npm run lint`, `npm run format`, `npm run build` and `npm run preview`.

@@ -1,8 +1,14 @@
 import { model, Schema } from "mongoose";
 
-const named = () =>
-    new Schema({ name: { type: String, required: true, unique: true } }, { timestamps: true });
-export const Category = model("Category", named());
+const named = (withImage = false) =>
+    new Schema<{ name: string; image_url?: string }>(
+        {
+            name: { type: String, required: true, unique: true },
+            ...(withImage ? { image_url: String } : {}),
+        },
+        { timestamps: true },
+    );
+export const Category = model("Category", named(true));
 export const Tag = model("Tag", named());
 export const Product = model(
     "Product",

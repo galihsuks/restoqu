@@ -1,0 +1,48 @@
+.container-cart {
+    display: flex;
+    background-color: white;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    border-radius: 2em;
+    margin-top: -50px;
+    position: relative;
+
+    .item {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+
+        img {
+            border-radius: 1em;
+            height: 100px;
+            width: 100px;
+            object-fit: cover;
+        }
+
+        .category {
+            font-size: 12px;
+            line-height: 15px;
+        }
+        .name {
+            font-weight: 500;
+            color: var(--biru);
+        }
+        .harga {
+            color: var(--ungu);
+        }
+        .btn-hapus {
+            color: var(--biru);
+            cursor: pointer;
+            &:hover {
+                color: var(--ungu);
+            }
+        }
+    }
+}
+.container-checkout {
+    display: flex;
+    background-color: white;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    border-radius: 2em;
+    margin-top: -50px;
+    position: relative;
+}

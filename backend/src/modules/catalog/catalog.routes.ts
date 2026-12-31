@@ -8,8 +8,11 @@ import {
     detail,
     listProducts,
     productInput,
+    imageLinkSchema,
     productQuery,
     saveProduct,
+    saveCategory,
+    removeCategoryImage,
 } from "./catalog.service.js";
 
 const upload = multer({ limits: { fileSize: 5 * 1024 * 1024, fields: 40 } }).single("image");
@@ -56,6 +59,11 @@ for (const [path, collection, prefix, field] of [
     ["/categories", Category, "CATEGORY", "category"],
     ["/tags", Tag, "TAG", "tags"],
 ] as const) {
+    const isCategory = path === "/categories";
+    const output = named.extend({
+        _id: z.string(),
+        ...(isCategory ? { image_url: z.string().optional() } : {}),
+    });
     route(
         "get",
         path,
@@ -71,16 +79,41 @@ for (const [path, collection, prefix, field] of [
                 .limit(q.page_size);
             return { data, pagination: pagination(q, await collection.countDocuments(filter)) };
         },
-        { paged: true, output: named.array() },
+        { paged: true, output: output.array() },
     );
-    route("post", path, "admin", `${prefix}_CREATED`, named, async (body) => ({
-        data: await collection.create(body),
-    }));
-    route("patch", path + "/:id", "admin", `${prefix}_UPDATED`, named, async (body, c) => ({
-        data: found(await collection.findByIdAndUpdate(c.id, body, { new: true })),
-    }));
+    if (isCategory) {
+        const input = named.extend({ image_url: imageLinkSchema.optional() });
+        const options = { output, upload };
+        route(
+            "post",
+            path,
+            "admin",
+            "CATEGORY_CREATED",
+            input,
+            (body, c) => saveCategory(body.name, "", c.file, body.image_url),
+            options,
+        );
+        route(
+            "patch",
+            path + "/:id",
+            "admin",
+            "CATEGORY_UPDATED",
+            input,
+            (body, c) => saveCategory(body.name, c.id, c.file, body.image_url),
+            options,
+        );
+    } else {
+        route("post", path, "admin", "TAG_CREATED", named, async (body) => ({
+            data: await Tag.create(body),
+        }));
+        route("patch", path + "/:id", "admin", "TAG_UPDATED", named, async (body, c) => ({
+            data: found(await Tag.findByIdAndUpdate(c.id, body, { new: true })),
+        }));
+    }
     route("delete", path + "/:id", "admin", `${prefix}_DELETED`, empty, async (_, c) => {
         if (await Product.exists({ [field]: c.id })) throw new AppError("CONFLICT");
-        return { data: found(await collection.findByIdAndDelete(c.id)) };
+        const data = found(await collection.findByIdAndDelete(c.id));
+        if (isCategory) await removeCategoryImage(data.image_url);
+        return { data };
     });
 }

@@ -1,0 +1,19 @@
+.container-account {
+    display: flex;
+}
+.sidebar-account {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--biru);
+}
+@media (max-width: 700px) {
+    .container-account {
+        flex-direction: column;
+    }
+    .sidebar-account {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        border: none;
+    }
+}

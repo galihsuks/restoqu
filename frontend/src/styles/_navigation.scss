@@ -1,0 +1,152 @@
+nav {
+    font-size: 15px;
+    color: white;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    z-index: 99;
+    transition: 0.3s;
+
+    &.putih {
+        transition: 0.3s;
+        background-color: white;
+        color: var(--ungu);
+
+        .nav {
+            input {
+                border-bottom: 1px solid var(--ungu);
+            }
+
+            .list {
+                a {
+                    &:hover {
+                        border-bottom: 1px solid var(--ungu);
+                    }
+                }
+            }
+        }
+    }
+    .logo-hp {
+        display: none;
+    }
+
+    .nav {
+        margin-inline: auto;
+        display: flex;
+        gap: 1em;
+        align-items: center;
+        // background-color: aqua;
+
+        .list {
+            display: flex;
+            gap: 1em;
+            flex: 1;
+            justify-content: center;
+            height: 100%;
+
+            a {
+                border-bottom: 1px solid rgba(0, 0, 0, 0);
+                padding: 1em 1.6em;
+                transition: 0.3s;
+                cursor: pointer;
+
+                &:hover {
+                    border-bottom: 1px solid white;
+                    transition: 0.3s;
+                }
+            }
+        }
+        .icons {
+            display: flex;
+            gap: 0.4em;
+            align-items: center;
+
+            .icon {
+                padding: 0.7em;
+
+                span {
+                    color: white;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    background-color: var(--ungu);
+                    font-weight: 500;
+                    font-size: 7px;
+                    line-height: 8px;
+                    height: 10px;
+                    width: 10px;
+                    border-radius: 20px;
+                    position: absolute;
+                    transform: translateX(10px) translateY(-5px);
+                }
+            }
+        }
+
+        input {
+            outline: none;
+            border: none;
+            border-bottom: 1px solid white;
+            padding-bottom: 0.2em;
+        }
+
+        .logo-r {
+            display: none;
+        }
+        .logo-text {
+            height: 30px;
+        }
+    }
+}
+
+@media (max-width: 700px) {
+    nav {
+        .logo-hp {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            max-height: 100px;
+            padding-top: 1.2em;
+            transition: 0.2s;
+            overflow: hidden;
+
+            img {
+                height: 30px;
+            }
+            &.hide {
+                transition: 0.2s;
+                padding-top: 0em;
+                max-height: 0px;
+            }
+        }
+        .nav {
+            margin-inline: auto;
+            display: flex;
+            gap: 1em;
+            align-items: center;
+            justify-content: center;
+
+            .list {
+                display: none;
+            }
+
+            .logo-r,
+            .logo-text {
+                display: none;
+                max-width: 0px;
+                overflow: hidden;
+                transition: 0.4s;
+            }
+        }
+
+        &.putih {
+            .nav {
+                .logo-r {
+                    display: block;
+                    max-width: 20px;
+                    transition: 0.4s;
+                }
+            }
+        }
+    }
+}

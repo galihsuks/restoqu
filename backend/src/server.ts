@@ -8,6 +8,7 @@ import { logger } from "./modules/log/logger.js";
 try {
     secret();
     await mkdir("public/images/products", { recursive: true });
+    await mkdir("public/images/categories", { recursive: true });
     await connect();
     await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
     const server = app.listen(env.PORT, () =>

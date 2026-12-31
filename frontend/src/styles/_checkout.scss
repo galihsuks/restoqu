@@ -1,0 +1,149 @@
+.quantity {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    font-weight: bold;
+
+    .btn {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: var(--biru);
+        height: 30px;
+        width: 30px;
+        border-radius: 100px;
+        font-size: 13px;
+        background-color: #dbd5e7;
+        cursor: pointer;
+        transition: 0.2s;
+
+        &:hover {
+            color: white;
+            background-color: var(--biru);
+            transition: 0.2s;
+        }
+    }
+    .number {
+        color: var(--biru);
+    }
+}
+
+.container-side-checkout {
+    min-width: 250px;
+    height: fit-content;
+    position: sticky;
+    top: 90px;
+
+    table {
+        font-size: 11px;
+        width: 100%;
+        color: rgb(88, 88, 88);
+
+        td {
+            padding-block: 0.2em;
+        }
+
+        .harga {
+            text-align: end;
+        }
+    }
+}
+
+.formulir {
+    label {
+        display: block;
+        color: var(--ungu);
+        font-weight: 500;
+        font-size: 12px;
+    }
+    input,
+    select,
+    textarea {
+        width: 100%;
+        display: block;
+        border-bottom: 2px solid rgb(211, 211, 211);
+        appearance: none;
+        padding-block: 0.5em;
+        font-size: 15px;
+        transition: 0.2s;
+
+        &:focus {
+            transition: 0.2s;
+            border-bottom: 2px solid var(--ungu);
+            outline: none;
+        }
+        &:valid {
+            color: var(--biru);
+            border-bottom: 2px solid var(--ungu);
+        }
+    }
+    select {
+        color: #858585;
+        &:focus {
+            color: var(--biru);
+        }
+    }
+}
+
+.container-form-address {
+    max-height: 0px;
+    transition: 0.5s;
+    overflow: hidden;
+    &.show {
+        max-height: 300px;
+        transition: 0.5s;
+    }
+}
+
+.container-address {
+    max-height: 270px;
+    overflow-y: auto;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+
+    input {
+        display: none;
+    }
+
+    .item {
+        display: flex;
+        padding-left: 5px;
+        color: #3d3d3d;
+        align-items: center;
+        transition: 0.2s;
+
+        span {
+            display: block;
+            width: 9px;
+            height: 9px;
+            border-radius: 20px;
+            border: 1px solid white;
+            outline: 1px solid gray;
+            transition: 0.2s;
+            margin-top: 5px;
+        }
+        p {
+            font-size: 12px;
+            line-height: 18px;
+            max-width: 80%;
+        }
+
+        &.checked {
+            color: var(--ungu);
+            font-weight: 500;
+            transition: 0.2s;
+
+            span {
+                outline: 1px solid var(--ungu);
+                background-color: var(--ungu);
+                transition: 0.2s;
+            }
+        }
+
+        &:hover {
+            color: var(--ungu);
+            transition: 0.2s;
+        }
+    }
+}

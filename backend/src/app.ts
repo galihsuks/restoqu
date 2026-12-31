@@ -31,6 +31,10 @@ app.use((req, res, next) => {
 });
 app.use(express.json({ limit: "256kb" }));
 app.use(cookieParser());
+app.use(
+    "/image/categories",
+    express.static("public/images/categories", { index: false, redirect: false }),
+);
 app.use("/image", express.static("public/images/products", { index: false, redirect: false }));
 route("get", "/logs", "admin", "LOGS_RETRIEVED", logQuery, readLogs, {
     paged: true,

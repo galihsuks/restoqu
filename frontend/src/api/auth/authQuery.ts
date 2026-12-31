@@ -1,0 +1,20 @@
+import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { authApi } from "./authApi";
+import { changeSession } from "../axios";
+
+export const useLoginMutation = () =>
+  useMutation({ mutationFn: authApi.login, onSuccess: changeSession });
+
+export const useRegisterMutation = () => useMutation({ mutationFn: authApi.register });
+
+export const useLogoutMutation = () => {
+  const navigate = useNavigate();
+  return useMutation({
+    mutationFn: authApi.logout,
+    onSuccess: () => {
+      changeSession(null);
+      navigate("/login", { replace: true });
+    },
+  });
+};

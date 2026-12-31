@@ -11,6 +11,8 @@
         "start": "node dist/server.js",
         "seed": "tsx src/database/region.seeder.ts",
         "seed:regions": "npm run seed",
+        "seed:catalog": "tsx src/database/catalog.seeder.ts",
+        "seed:products": "tsx src/database/product.seeder.ts",
         "lint": "eslint src",
         "lint:fix": "eslint src --fix",
         "format": "prettier --write src",
