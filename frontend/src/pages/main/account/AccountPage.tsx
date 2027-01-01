@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pencil, KeyRound } from "lucide-react";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useAuthStore } from "@/store/authStore";
 import { Heading, Panel } from "@/components/ui/Section";
 import { AccountShell } from "@/components/ui/AccountShell";
@@ -10,7 +10,7 @@ import { AddressBook } from "@/components/shared/AddressBook";
 import { ProfileForm, PasswordForm } from "./components/ProfileForms";
 
 export const AccountPage = () => {
-  usePageTitle("My account");
+  usePageMeta({ title: "My account" });
   const user = useAuthStore((state) => state.session?.user);
   const [editing, setEditing] = useState<"profile" | "password">();
   const [message, setMessage] = useState("");

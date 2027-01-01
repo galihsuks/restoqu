@@ -1,7 +1,7 @@
 import { CatalogImage } from "@/components/ui/CatalogImage";
 
 import { Trash2, ArrowRight } from "lucide-react";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { formatCurrency } from "@/utils/currencyFormatter";
 import { Link } from "react-router-dom";
 import { useCart } from "@/hooks/useCart";
@@ -15,7 +15,7 @@ import { CartSummary } from "@/components/shared/CartSummaryItems";
 import { Loader } from "@/components/ui/Loader";
 
 export const CartPage = () => {
-  usePageTitle("Cart");
+  usePageMeta({ title: "Cart" });
   const {
     cart,
     loading,

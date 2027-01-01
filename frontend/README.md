@@ -6,7 +6,13 @@ React 19, TypeScript, Vite, React Router, TanStack Query, Axios, Zustand, React 
 
 Use Node.js 22.14+ or Node.js 24. Run `npm ci` from this folder. Copy `.env.example` to `.env` and set `VITE_BACKEND_URL` to the API origin without `/api/v1`. The default is `http://localhost:3000`. Use the same hostname as the API and match the Vite origin with the backend's `FRONTEND_URL` so refresh cookies work.
 
-Follow [backend setup](../backend/README.md) for MongoDB, region data and the existing admin role. Start the frontend with `npm run dev`. Production hosting must serve `index.html` for application routes.
+Follow [backend setup](../backend/README.md) for MongoDB, region data and the existing admin role. Start the frontend with `npm run dev`. Set `VITE_SITE_URL` to the public site origin (default `https://restoqu.galihsuks.com`) and use a public HTTPS API origin for production.
+
+## Search and sharing
+
+Serve static files first. Map `/`, `/about` and `/product` to their respective index.html files without redirecting to a trailing slash. Use `/spa.html` for other application routes. The public HTML contains a short introduction until React loads. Product detail metadata needs JavaScript. Link previews for those pages use the generic site card on crawlers without JavaScript.
+
+Vite supplies `/robots.txt` and `/sitemap.xml` in development and emits them at build time. The sitemap lists the three public entry points. Products are linked from the paginated menu. After deployment, verify ownership in Google Search Console and submit the sitemap.
 
 ## Code organization
 

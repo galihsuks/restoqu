@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Pencil, Trash2, Plus, Save } from "lucide-react";
 import { useCatalogMutations, useCatalogQuery } from "@/api/catalog/catalogQuery";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { type CatalogItem, type CatalogKind } from "@/interfaces/catalog";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
@@ -22,7 +22,7 @@ const schema = z.object({ name: z.string().trim().min(1, "Enter a name.").max(25
 export const AdminCatalogPage = ({ kind }: { kind: CatalogKind }) => {
   const title = kind === "categories" ? "Categories" : "Tags";
   const label = kind === "categories" ? "category" : "tag";
-  usePageTitle(title);
+  usePageMeta({ title: title });
   const list = useCatalogQuery(kind);
   const { save, remove } = useCatalogMutations(kind);
   const [editing, setEditing] = useState<CatalogItem | null>(null);

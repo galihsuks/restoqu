@@ -1,4 +1,4 @@
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useCatalogLabels } from "@/hooks/useCatalogLabels";
 import { useParams } from "react-router-dom";
 import { useProductDetailQuery, useProductCodeQuery } from "@/api/product/productQuery";
@@ -8,7 +8,7 @@ import { ProductForm } from "@/pages/admin/product/components/ProductForm";
 import { Loader } from "@/components/ui/Loader";
 
 export const AdminProductDetailPage = () => {
-  usePageTitle("Admin Product Detail");
+  usePageMeta({ title: "Admin Product Detail" });
   const { product_id } = useParams();
   const query = useProductDetailQuery(product_id);
   const labels = useCatalogLabels();

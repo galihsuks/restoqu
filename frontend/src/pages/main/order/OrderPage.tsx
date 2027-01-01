@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useOrderListQuery } from "@/api/order/orderQuery";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/Notice";
@@ -10,7 +10,7 @@ import { OrderCard } from "@/pages/main/order/components/OrderCard";
 import { Loader } from "@/components/ui/Loader";
 
 export const OrderPage = () => {
-  usePageTitle("My orders");
+  usePageMeta({ title: "My orders" });
   const [page, setPage] = useState(1);
   const query = useOrderListQuery(page);
   const pagination = query.data?.pagination;

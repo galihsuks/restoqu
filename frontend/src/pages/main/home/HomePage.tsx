@@ -1,5 +1,6 @@
+import { publicPages } from "@/constants/seo";
 import { CatalogImage } from "@/components/ui/CatalogImage";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { Link } from "react-router-dom";
 import { useCatalogLabels } from "@/hooks/useCatalogLabels";
 import { useProductListQuery } from "@/api/product/productQuery";
@@ -14,7 +15,7 @@ import { isFeaturedTag } from "@/utils/productBadge";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 export const HomePage = () => {
-  usePageTitle("Home");
+  usePageMeta({ ...publicPages["/"], path: "/" });
   const labels = useCatalogLabels();
   const featured = labels.tags.filter(isFeaturedTag);
   const query = useProductListQuery(featured.length ? { tags: featured } : {});

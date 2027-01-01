@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useNavigate, Navigate } from "react-router-dom";
 import { useAuthStore } from "@/store/authStore";
 import { AddressBook } from "@/components/shared/AddressBook";
@@ -15,7 +15,7 @@ import { CartSummary } from "@/components/shared/CartSummaryItems";
 import { Loader } from "@/components/ui/Loader";
 
 export const CheckoutPage = () => {
-  usePageTitle("Checkout");
+  usePageMeta({ title: "Checkout" });
   const user = useAuthStore((state) => state.session?.user);
   const navigate = useNavigate();
   const { cart, loading, saving, exceedsStock, error: cartError } = useCart();

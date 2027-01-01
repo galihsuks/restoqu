@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pencil, Trash2, Plus, ExternalLink } from "lucide-react";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { formatCurrency } from "@/utils/currencyFormatter";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useProductListQuery, useDeleteProductMutation } from "@/api/product/productQuery";
@@ -16,7 +16,7 @@ import { Thumbnail } from "@/components/ui/Thumbnail";
 import { Loader } from "@/components/ui/Loader";
 
 export const AdminProductPage = () => {
-  usePageTitle("Admin Product");
+  usePageMeta({ title: "Admin Product" });
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Number.parseInt(params.get("page") || "1") || 1);
   const setPage = (page: number) =>

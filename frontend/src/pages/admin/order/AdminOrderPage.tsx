@@ -1,6 +1,6 @@
 import type { Order } from "@/interfaces/order";
 import { useState } from "react";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useOrderListQuery } from "@/api/order/orderQuery";
 import { formatDate } from "@/utils/dateFormatter";
 import { formatCurrency } from "@/utils/currencyFormatter";
@@ -14,7 +14,7 @@ import { OrderDetailModal } from "@/pages/admin/order/components/OrderDetailModa
 import { Loader } from "@/components/ui/Loader";
 
 export const AdminOrderPage = () => {
-  usePageTitle("Admin Order");
+  usePageMeta({ title: "Admin Order" });
   const [page, setPage] = useState(1);
   const query = useOrderListQuery(page);
   const pagination = query.data?.pagination;

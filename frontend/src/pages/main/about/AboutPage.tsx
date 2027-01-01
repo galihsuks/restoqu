@@ -1,3 +1,4 @@
+import { publicPages } from "@/constants/seo";
 import {
   ArrowUpRight,
   AtSign,
@@ -10,7 +11,7 @@ import {
 } from "lucide-react";
 import { Hero } from "@/components/ui/Hero";
 import { Heading, Section } from "@/components/ui/Section";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const stack = [
   {
@@ -45,7 +46,7 @@ const contacts = [
 ];
 
 export const AboutPage = () => {
-  usePageTitle("About");
+  usePageMeta({ ...publicPages["/about"], path: "/about" });
   return (
     <>
       <Hero title="About Restoqu" eyebrow="Portfolio project" />

@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useLocation, useNavigate } from "react-router-dom";
 import { errorMessage } from "@/api/apiError";
 import { useRegisterMutation } from "@/api/auth/authQuery";
@@ -10,7 +10,7 @@ import { AuthForm } from "@/components/ui/AuthForm";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 export const RegisterPage = () => {
-  usePageTitle("Register");
+  usePageMeta({ title: "Register" });
 
   const { state } = useLocation();
   const navigate = useNavigate();

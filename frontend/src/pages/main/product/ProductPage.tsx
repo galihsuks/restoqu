@@ -1,6 +1,7 @@
+import { publicPages } from "@/constants/seo";
 import { useState } from "react";
 import { imageUrl } from "@/utils/envReader";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useCatalogLabels } from "@/hooks/useCatalogLabels";
 import { useSearchParams } from "react-router-dom";
 import { useProductListQuery } from "@/api/product/productQuery";
@@ -18,7 +19,6 @@ import { Loader } from "@/components/ui/Loader";
 
 export const ProductPage = () => {
   const width = useViewportWidth();
-  usePageTitle("Menu");
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Number.parseInt(params.get("page") || "1") || 1);
   const category = params.get("category") || "";
@@ -51,6 +51,30 @@ export const ProductPage = () => {
     tags: tags.length ? tags : undefined,
   });
   const products = query.data?.data ?? [];
+  const filtered = !!category || !!tags.length || !!findProductParams;
+  const menu = publicPages["/product"];
+  const pageUrl = (value: number) => {
+    const next = new URLSearchParams(params);
+    if (value === 1) next.delete("page");
+    else next.set("page", String(value));
+    return next.size ? "/product?" + next.toString() : "/product";
+  };
+  const emptyPage = page > 1 && query.isSuccess && !products.length;
+  usePageMeta({
+    title: filtered
+      ? (selectedCategory?.name ?? "Menu")
+      : page > 1
+        ? "Menu – Page " + page + " | Restoqu"
+        : menu.title,
+    description: menu.description,
+    path:
+      filtered || emptyPage || query.isError
+        ? undefined
+        : page > 1
+          ? "/product?page=" + page
+          : "/product",
+    image: imageUrl(selectedCategory?.image_url),
+  });
 
   return (
     <>
@@ -120,6 +144,7 @@ export const ProductPage = () => {
             <Pagination
               page={page}
               total={query.data?.pagination.total_pages ?? 0}
+              pageUrl={pageUrl}
               onChange={setPage}
             />
           </div>

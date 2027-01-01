@@ -1,6 +1,6 @@
 import { CatalogImage } from "@/components/ui/CatalogImage";
 import { imageUrl } from "@/utils/envReader";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { formatCurrency } from "@/utils/currencyFormatter";
 import { useParams } from "react-router-dom";
 import { useProductDetailQuery } from "@/api/product/productQuery";
@@ -15,11 +15,22 @@ import { Loader } from "@/components/ui/Loader";
 import { ArrowRight, ShoppingCart } from "lucide-react";
 
 export const ProductDetailPage = () => {
-  usePageTitle("Product Detail");
   const { id } = useParams();
   const query = useProductDetailQuery(id);
   const product = query.data?.product;
   const products = query.data?.products ?? [];
+  usePageMeta({
+    title: product
+      ? product.name + " | Restoqu"
+      : query.isError
+        ? "Product unavailable"
+        : "Product details | Restoqu",
+    description:
+      product?.description?.trim().slice(0, 160) ||
+      "View menu details, price and availability on Restoqu.",
+    path: id && !query.isError ? "/product/" + encodeURIComponent(id) : undefined,
+    image: imageUrl(product?.image_url),
+  });
   const { cart, loading, error, handleReduceCart, handleAddCart, handleAddProduct } = useCart();
   const itemCart = cart.find((item) => item.product_id === id);
   if (query.isPending || loading) return <Loader />;

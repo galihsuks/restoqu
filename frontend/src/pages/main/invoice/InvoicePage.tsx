@@ -1,4 +1,4 @@
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { formatDate, formatDateInv } from "@/utils/dateFormatter";
 import { PaymentSummary } from "@/components/shared/PaymentSummary";
 import { useParams } from "react-router-dom";
@@ -15,7 +15,7 @@ import { OrderDetails } from "@/components/shared/AddressDetails";
 import { Loader } from "@/components/ui/Loader";
 
 export const InvoicePage = () => {
-  usePageTitle("Invoice");
+  usePageMeta({ title: "Invoice" });
   const { order_id = "" } = useParams();
   const userRole = useAuthStore((state) => state.session?.user.role);
   const query = useInvoiceQuery(order_id);
