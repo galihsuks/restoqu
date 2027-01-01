@@ -54,13 +54,13 @@ export const AboutPage = () => {
           <div className="min-w-0 space-y-8">
             <section className="space-y-3">
               <Heading>From a class project to a portfolio</Heading>
-              <p className="text-sm leading-7 text-muted">
+              <p className="text-xs menu:text-sm leading-6 menu:leading-7 text-muted">
                 I’m <strong className="font-semibold text-secondary">Galih Sukmamukti</strong>. I
                 started Restoqu as a university assignment and revisited it to show how I build a
                 full-stack ordering app, from browsing the menu to managing stock and tracking
                 orders.
               </p>
-              <p className="border-l-2 border-primary bg-light px-4 py-3 text-sm leading-6 text-secondary">
+              <p className="border-l-2 border-primary bg-light px-4 py-3 text-xs menu:text-sm leading-5 menu:leading-6 text-secondary">
                 This is a demo. Orders are simulated and no food will be delivered. Please use
                 sample details and do not send any payments.
               </p>
@@ -69,12 +69,14 @@ export const AboutPage = () => {
               <Heading>Tech stack</Heading>
               <dl className="divide-y divide-line">
                 {stack.map(({ label, icon: Icon, tools }) => (
-                  <div key={label} className="space-y-1 py-4 first:pt-0">
-                    <dt className="flex items-center gap-3 text-sm font-semibold text-secondary">
-                      <Icon aria-hidden="true" className="size-5 text-primary" />
-                      {label}
-                    </dt>
-                    <dd className="pl-8 text-sm leading-6 text-muted">{tools}</dd>
+                  <div key={label} className="py-4 first:pt-0 flex gap-3">
+                    <div>
+                      <Icon aria-hidden="true" className="mt-1 size-4 menu:size-5 text-primary" />
+                    </div>
+                    <div className="text-xs menu:text-sm">
+                      <p className="font-semibold mb-1">{label}</p>
+                      <p className="text-muted">{tools}</p>
+                    </div>
                   </div>
                 ))}
               </dl>
@@ -82,7 +84,7 @@ export const AboutPage = () => {
           </div>
           <aside className="min-w-0 rounded-3xl bg-secondary p-5 text-surface menu:p-7">
             <h2 className="font-display text-2xl">Get in touch</h2>
-            <p className="mt-2 text-sm leading-6 text-surface/80">
+            <p className="mt-2 text-xs menu:text-sm leading-6 text-surface/80">
               Have feedback on Restoqu or a project in mind? I’d love to hear from you.
             </p>
             <ul className="my-5 divide-y divide-surface/15">
@@ -94,10 +96,14 @@ export const AboutPage = () => {
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 py-3 hover:text-accent"
                   >
-                    <Icon aria-hidden="true" className="size-5 shrink-0 text-accent" />
+                    <Icon aria-hidden="true" className="size-4 menu:size-5 shrink-0 text-accent" />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-xs text-surface/70">{label}</span>
-                      <span className="text-sm font-medium wrap-anywhere">{value}</span>
+                      <span className="block text-[10px] menu:text-xs text-surface/70">
+                        {label}
+                      </span>
+                      <span className="text-xs menu:text-sm font-medium wrap-anywhere">
+                        {value}
+                      </span>
                     </span>
                     <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
                   </a>
@@ -108,7 +114,7 @@ export const AboutPage = () => {
               href="https://galihsuks.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-full bg-surface px-4 py-3 text-sm font-semibold text-secondary hover:bg-accent"
+              className="flex items-center justify-center gap-2 rounded-full bg-surface px-4 py-3 text-xs menu:text-sm font-semibold text-secondary hover:bg-accent"
             >
               View my portfolio <ArrowUpRight aria-hidden="true" className="size-4" />
             </a>

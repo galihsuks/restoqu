@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 
-type Variant = "primary" | "secondary" | "outline" | "light" | "danger" | "plain";
+type Variant = "primary" | "secondary" | "outline" | "light" | "lightOutline" | "danger" | "plain";
 const variants: Record<Variant, string> = {
   primary: "bg-primary text-surface hover:bg-secondary",
   secondary: "bg-secondary text-surface hover:bg-primary",
   outline: "border border-primary text-primary hover:bg-primary hover:text-surface",
   light: "bg-surface text-primary hover:bg-accent hover:text-dark",
+  lightOutline: "border border-surface text-surface hover:bg-surface hover:text-primary",
   danger: "bg-danger text-surface hover:bg-dark",
   plain: "text-primary hover:bg-primary/10",
 };

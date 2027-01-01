@@ -48,7 +48,7 @@ export const Navbar = () => {
           <Link className="hidden menu:block hover:underline" to="/product">
             Menu
           </Link>
-          <Link className="text-xs menu:text-sm hover:underline" to="/about">
+          <Link className="hidden menu:block hover:underline" to="/about">
             About
           </Link>
           <form

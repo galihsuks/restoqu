@@ -11,7 +11,7 @@ import { Hero } from "@/components/ui/Hero";
 import { ProductGrid } from "@/components/shared/ProductCard";
 import { Loader } from "@/components/ui/Loader";
 import { isFeaturedTag } from "@/utils/productBadge";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 export const HomePage = () => {
   usePageTitle("Home");
@@ -26,10 +26,16 @@ export const HomePage = () => {
         <p className="text-xs md:text-sm max-w-sm border-l-2 border-accent pl-4">
           Share a meal with the people you love, from the first bite to the last spoonful.
         </p>
-        <ButtonLink to="/product" variant="light">
-          Explore the menu
-          <ArrowRight />
-        </ButtonLink>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <ButtonLink to="/product" variant="light">
+            Explore the menu
+            <ArrowRight />
+          </ButtonLink>
+          <ButtonLink to="/about" variant="lightOutline">
+            About this project
+            <ArrowUpRight />
+          </ButtonLink>
+        </div>
       </Hero>
       <Section>
         <Eyebrow>Categories</Eyebrow>
