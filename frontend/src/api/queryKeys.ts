@@ -1,3 +1,4 @@
+import type { LogQuery } from "@/interfaces/log";
 import type { ProductListQuery } from "@/interfaces/product";
 
 export const queryKeys = {
@@ -7,6 +8,8 @@ export const queryKeys = {
   cart: ["cart"],
   addresses: ["addresses"],
   fee: ["deliveryFee"],
+  logs: ["logs"],
+  logList: (params: LogQuery) => ["logs", params],
   orders: ["orders"],
   orderList: (page: number) => ["orders", "list", page],
   invoice: (id: string) => ["orders", "invoice", id],

@@ -17,6 +17,7 @@ export const trace: RequestHandler = (req, res, next) => {
             typeof req.route?.path === "string"
                 ? "/api/v1" + req.route.path
                 : "/static-or-unmatched";
+        if (req.method === "GET" && path === "/api/v1/logs") return;
         const code: Code | undefined = res.locals.code;
         logger[level](
             {

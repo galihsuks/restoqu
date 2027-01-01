@@ -29,6 +29,8 @@ export const responses = {
     PAYMENT_SUBMITTED: [200, "Your payment is awaiting verification."],
     INVOICE_RETRIEVED: [200, "Here are the invoice details."],
     REGIONS_RETRIEVED: [200, "Regions retrieved successfully."],
+    LOG_FILE_DELETED: [200, "Log file deleted."],
+    LOG_FILE_MISSING: [404, "No log file exists for this date."],
     LOGS_RETRIEVED: [200, "Logs retrieved successfully."],
     PRODUCT_CODE_TAKEN: [409, "This product code is already in use. Choose another code."],
     PRODUCT_CODE_GENERATED: [200, "Product code generated successfully."],

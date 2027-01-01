@@ -62,6 +62,10 @@ const AdminCatalog = lazy(() =>
     default: module.AdminCatalogPage,
   })),
 );
+const AdminLog = lazy(() =>
+  import("@/pages/admin/log/AdminLogPage").then((module) => ({ default: module.AdminLogPage })),
+);
+
 const AdminOrder = lazy(() =>
   import("@/pages/admin/order/AdminOrderPage").then((module) => ({
     default: module.AdminOrderPage,
@@ -133,6 +137,7 @@ export const appRouter = createBrowserRouter([
               { path: "category", element: <AdminCatalog key="categories" kind="categories" /> },
               { path: "tag", element: <AdminCatalog key="tags" kind="tags" /> },
               { path: "order", element: <AdminOrder /> },
+              { path: "log", element: <AdminLog /> },
             ],
           },
         ],

@@ -91,6 +91,8 @@ export const examples: Record<Code, unknown> = {
         payment_status: "waiting_payment",
     },
     REGIONS_RETRIEVED: [{ code: "32", name: "JAWA BARAT" }],
+    LOG_FILE_DELETED: { date: "2026-12-31" },
+    LOG_FILE_MISSING: null,
     LOGS_RETRIEVED: [
         { timestamp: "2026-01-10T10:00:00", level: "info", message: "Your order has been placed." },
     ],

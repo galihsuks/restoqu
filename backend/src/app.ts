@@ -8,7 +8,7 @@ import { env } from "./config/env.js";
 import { AppError } from "./constants/responses.js";
 import { trace, errors } from "./middlewares/http.js";
 import { api, document, route } from "./utils/route.js";
-import { logQuery, readLogs } from "./modules/log/logger.js";
+import { logQuery, readLogs, deleteLogQuery, deleteLogFile } from "./modules/log/logger.js";
 import "./modules/auth/auth.routes.js";
 import "./modules/catalog/catalog.routes.js";
 import "./modules/orders/order.routes.js";
@@ -47,6 +47,10 @@ route("get", "/logs", "admin", "LOGS_RETRIEVED", logQuery, readLogs, {
             request_id: z.string().optional(),
         }),
     ),
+});
+route("delete", "/logs", "admin", "LOG_FILE_DELETED", deleteLogQuery, deleteLogFile, {
+    description: "Permanently delete the entire daily log file for the specified server date.",
+    output: z.object({ date: z.iso.date() }),
 });
 route("get", "/health", "public", "HEALTH_CHECKED", z.object({}), async () => {
     if (mongoose.connection.readyState !== 1) throw new AppError("UNAVAILABLE");

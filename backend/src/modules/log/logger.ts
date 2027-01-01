@@ -1,3 +1,4 @@
+import { once } from "node:events";
 import { mkdirSync, createReadStream } from "node:fs";
 import { readdir, unlink } from "node:fs/promises";
 import { createInterface } from "node:readline";
@@ -27,7 +28,51 @@ async function prune(day: string) {
 }
 
 let active = "";
-let stream: ReturnType<typeof pino.destination>;
+let stream: ReturnType<typeof pino.destination> | undefined;
+// Hold new entries for the active file until its old handle has closed and been removed.
+const deleting = new Map<string, string[]>();
+function writeLine(day: string, line: string) {
+    const queued = deleting.get(day);
+    if (queued) {
+        queued.push(line);
+        return;
+    }
+    if (!stream || active !== day) {
+        stream?.end();
+        stream = pino.destination({ dest: file(day), sync: false });
+        stream.on("error", () => console.error("Could not write to the log file."));
+        active = day;
+        void prune(day).catch(() => console.error("Could not remove expired logs."));
+    }
+    stream.write(line);
+}
+
+export const deleteLogQuery = z.object({ date: z.iso.date() }).strict();
+export async function deleteLogFile({ date }: z.infer<typeof deleteLogQuery>) {
+    if (deleting.has(date)) throw new AppError("CONFLICT");
+    const queued: string[] = [];
+    deleting.set(date, queued);
+    try {
+        if (active === date && stream) {
+            const previous = stream;
+            active = "";
+            stream = undefined;
+            const closed = once(previous, "close");
+            previous.end();
+            await closed;
+        }
+        await unlink(file(date));
+        return { data: { date } };
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT")
+            throw new AppError("LOG_FILE_MISSING");
+        throw error;
+    } finally {
+        deleting.delete(date);
+        if (queued.length) writeLine(date, queued.join(""));
+    }
+}
+
 export const logger = pino(
     {
         base: null,
@@ -38,15 +83,7 @@ export const logger = pino(
     },
     {
         write(line: string) {
-            const day = today();
-            if (active !== day) {
-                stream?.end();
-                stream = pino.destination({ dest: file(day), sync: false });
-                stream.on("error", () => console.error("Could not write to the log file."));
-                active = day;
-                void prune(day).catch(() => console.error("Could not remove expired logs."));
-            }
-            stream.write(line);
+            writeLine(today(), line);
         },
     },
 );

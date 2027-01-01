@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { LogOut, Menu, Shapes, Tags, Truck, Utensils, X } from "lucide-react";
+import { ScrollText, LogOut, Menu, Shapes, Tags, Truck, Utensils, X } from "lucide-react";
 import { useLogoutMutation } from "@/api/auth/authQuery";
 import { useAuthStore } from "@/store/authStore";
 import { RequestError } from "@/components/ui/RequestError";
@@ -10,6 +10,7 @@ const links = [
   { name: "Categories", to: "category", icon: Shapes },
   { name: "Tags", to: "tag", icon: Tags },
   { name: "Orders", to: "order", icon: Truck },
+  { name: "Logs", to: "log", icon: ScrollText },
 ];
 
 const Brand = ({ onClick }: { onClick?: () => void }) => (
@@ -33,7 +34,12 @@ const AdminMenu = ({ onClose }: { onClose?: () => void }) => {
       <div className="flex items-center justify-between gap-2">
         <Brand onClick={onClose} />
         {onClose && (
-          <button type="button" aria-label="Close navigation" className={menuButton} onClick={onClose}>
+          <button
+            type="button"
+            aria-label="Close navigation"
+            className={menuButton}
+            onClick={onClose}
+          >
             <X size={20} />
           </button>
         )}

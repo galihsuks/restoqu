@@ -41,7 +41,7 @@ export const AdminHeading = ({
   <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
     <div>
       <h1 className="font-display text-3xl text-secondary lg:text-4xl">{title}</h1>
-      <p className="mt-1 text-sm text-muted">{subtitle}</p>
+      <p className="mt-1 text-xs menu:text-sm text-muted">{subtitle}</p>
     </div>
     {children}
   </header>
