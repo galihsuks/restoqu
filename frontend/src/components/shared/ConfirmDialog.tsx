@@ -1,37 +1,36 @@
+import { Button } from "@/components/ui/Button";
+import { Dialog } from "@/components/ui/Dialog";
+
 export const ConfirmDialog = ({
   message,
   show,
   action,
   cancel,
+  danger = false,
+  busy = false,
 }: {
   message: string;
   show: boolean;
   action: () => void;
   cancel: () => void;
-}) => {
-  return (
-    <div className={`alert ${show ? "show" : ""}`}>
-      <div className="sub">
-        <p className="mb-3">{message}</p>
-        <div className="flex gap-1 justify-center">
-          <button
-            className="btn-putih text-sm"
-            onClick={() => {
-              cancel();
-            }}
-          >
-            Batal
-          </button>
-          <button
-            className="btn-coklat text-sm"
-            onClick={() => {
-              action();
-            }}
-          >
-            Ya
-          </button>
-        </div>
+  danger?: boolean;
+  busy?: boolean;
+}) =>
+  show ? (
+    <Dialog
+      title={danger ? "Confirm deletion" : "Confirm change"}
+      onClose={() => {
+        if (!busy) cancel();
+      }}
+    >
+      <p className="break-words">{message}</p>
+      <div className="flex justify-end gap-2">
+        <Button variant="plain" disabled={busy} onClick={cancel}>
+          Cancel
+        </Button>
+        <Button variant={danger ? "danger" : "primary"} disabled={busy} onClick={action}>
+          {danger ? "Delete" : "Confirm"}
+        </Button>
       </div>
-    </div>
-  );
-};
+    </Dialog>
+  ) : null;

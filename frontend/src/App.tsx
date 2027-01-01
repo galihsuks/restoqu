@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { RouterProvider } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { refreshSession } from "@/api/axios";
@@ -17,11 +18,9 @@ export const App = () => {
   useEffect(restore, []);
   if (error)
     return (
-      <div className="m-auto">
+      <div className="m-auto space-y-4 p-6">
         <RequestError error={error} />
-        <button className="btn-coklat" onClick={restore}>
-          Retry
-        </button>
+        <Button onClick={restore}>Retry</Button>
       </div>
     );
   if (!ready) return <Loader />;

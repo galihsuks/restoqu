@@ -1,10 +1,9 @@
-import { Link } from "react-router-dom";
+import { ButtonLink } from "@/components/ui/Button";
+import { Heading } from "@/components/ui/Section";
 
 export const ErrorPage = ({ title }: { title: string }) => (
-  <main className="m-auto p-10 text-center">
-    <h1 className="text-biru mb-4">{title}</h1>
-    <Link className="btn-coklat" to="/">
-      Home
-    </Link>
+  <main className="m-auto space-y-5 text-center">
+    <Heading>{title}</Heading>
+    <ButtonLink to="/">Home</ButtonLink>
   </main>
 );

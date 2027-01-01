@@ -1,31 +1,29 @@
 import { useState } from "react";
-import type { UseFormRegisterReturn } from "react-hook-form";
-import { FaEyeSlash, FaEye } from "react-icons/fa6";
+import { type UseFormRegisterReturn } from "react-hook-form";
+import { IconButton } from "@/components/ui/Button";
+import { Field, Input } from "@/components/ui/Field";
+import { Eye, EyeOff } from "lucide-react";
+
 export const PasswordField = ({ field }: { field: UseFormRegisterReturn }) => {
-  const [showPass, setShowPass] = useState(false);
+  const [visible, setVisible] = useState(false);
   return (
-    <div className="mb-7">
-      <p className="text-sm mb-2 text-biru">Password</p>
-      <div className="form-input">
-        <input required placeholder="password" type={showPass ? "text" : "password"} {...field} />
-        <span
-          role="button"
-          tabIndex={0}
-          aria-label="Show password"
-          aria-pressed={showPass}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              setShowPass((prev) => !prev);
-            }
-          }}
-          onClick={() => {
-            setShowPass((prev) => !prev);
-          }}
-          className={showPass ? "active" : ""}
+    <div className="relative">
+      <Field label="Password">
+        <Input
+          placeholder="Password"
+          className="pr-12"
+          required
+          type={visible ? "text" : "password"}
+          {...field}
+        />
+      </Field>
+      <div className="absolute right-1 bottom-1">
+        <IconButton
+          label={visible ? "Hide password" : "Show password"}
+          onClick={() => setVisible(!visible)}
         >
-          {showPass ? <FaEyeSlash /> : <FaEye />}
-        </span>
+          {visible ? <EyeOff /> : <Eye />}
+        </IconButton>
       </div>
     </div>
   );

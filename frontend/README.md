@@ -15,6 +15,6 @@ Follow [backend setup](../backend/README.md) for MongoDB, region data and the ex
 - `src/api` groups requests and React Query hooks by domain. Query keys are shared across lists and mutations.
 - `src/store` keeps the active session in memory. Reloading restores the session with the HttpOnly refresh cookie.
 - `src/interfaces` describes API responses. Form types come from `src/schemas`.
-- `src/styles` preserves the original SCSS cascade alongside Tailwind. Import the partials in `src/App.scss`.
+- Tailwind v4 tokens live in src/index.css. Use primary for brand actions, secondary for headings and navigation, dark for text, muted for supporting copy, surface and light for backgrounds, line for borders and accent for highlights. Use info, success, warning and danger for feedback. Shared UI components are in src/components/ui. Keep customer-facing copy in English and preserve API values.
 
 Manual commands include `npm run typecheck`, `npm run lint`, `npm run format`, `npm run build` and `npm run preview`.

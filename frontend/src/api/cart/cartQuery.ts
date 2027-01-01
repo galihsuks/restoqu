@@ -15,17 +15,13 @@ export const useUpdateCartMutation = () => {
   const isCurrent = () => owner && owner === useAuthStore.getState().session?.user._id;
   return useMutation({
     scope: { id: "cart" },
-    mutationFn: async ({ id, delta }: { id: string; delta: number }) => {
+    mutationFn: async (cart: CartItem[]) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.cart });
-      const cart = queryClient.getQueryData<CartItem[]>(queryKeys.cart);
-      if (!cart || !isCurrent()) throw new Error("Cart unavailable");
-      const items = cart.map(({ product_id, qty }) => ({ product_id, qty }));
-      const item = items.find((item) => item.product_id === id);
-      if (item) item.qty = delta === 0 ? 0 : item.qty + delta;
-      else if (delta > 0) items.push({ product_id: id, qty: delta });
-      return cartApi.replace(items.filter((item) => item.qty > 0));
+      if (!isCurrent()) throw new Error("Cart unavailable");
+      return cartApi.replace(cart.map(({ product_id, qty }) => ({ product_id, qty })));
     },
-    onSuccess: (cart) => {
+    onSuccess: async (cart) => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.cart });
       if (isCurrent()) queryClient.setQueryData(queryKeys.cart, cart);
     },
   });

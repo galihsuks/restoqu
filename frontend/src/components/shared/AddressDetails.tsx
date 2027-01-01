@@ -1,26 +1,31 @@
 import type { Order } from "@/interfaces/order";
+import { LineItems } from "@/components/shared/CartSummaryItems";
+import { Fragment } from "react";
 
-export const AddressDetails = ({ address }: { address: Order["delivery_address"] }) => {
-  const rows = [
-    ["Detail", address.detail],
-    ["kelurahan", address.kelurahan],
-    ["Kecamatan", address.kecamatan],
-    ["Kabupaten", address.kabupaten],
-    ["Provinsi", address.provinsi],
-  ];
-
-  return (
-    <table style={{ fontSize: "13px" }}>
-      <tbody>
-        {rows.map(([label, value]) => (
-          <tr key={label}>
-            <td className="pe-5 pb-1 text-gray-500">{label}</td>
-            <td className="pb-1 text-biru">
-              : <b>{value}</b>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-};
+export const OrderDetails = ({
+  address,
+  items,
+}: {
+  address: Order["delivery_address"];
+  items: Order["order_items"];
+}) => (
+  <div className="space-y-4">
+    <h3 className="font-semibold">Delivery address</h3>
+    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+      {[
+        ["Street", address.detail],
+        ["Village", address.kelurahan],
+        ["District", address.kecamatan],
+        ["City or regency", address.kabupaten],
+        ["Province", address.provinsi],
+      ].map(([label, value]) => (
+        <Fragment key={label}>
+          <dt className="text-muted">{label}</dt>
+          <dd className="break-words">{value}</dd>
+        </Fragment>
+      ))}
+    </dl>
+    <h3 className="border-t border-line pt-4 font-semibold">Order items</h3>
+    <LineItems items={items} />
+  </div>
+);

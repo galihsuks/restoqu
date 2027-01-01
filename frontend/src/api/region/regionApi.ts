@@ -11,8 +11,13 @@ const parent = {
 export type Level = keyof typeof parent;
 
 export const regionApi = {
-  index: async (level: Level, code: string) => {
+  index: async (level: Level, code: string, keywords?: string, signal?: AbortSignal) => {
     const params = parent[level] ? { [parent[level]]: code } : undefined;
-    return (await api.get<ApiResponse<Region[]>>("/regions/" + level, { params })).data.data;
+    return (
+      await api.get<ApiResponse<Region[]>>("/regions/" + level, {
+        params: { ...params, keywords },
+        signal,
+      })
+    ).data.data;
   },
 };

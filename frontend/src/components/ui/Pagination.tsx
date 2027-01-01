@@ -1,4 +1,5 @@
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa6";
+import { IconButton } from "@/components/ui/Button";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export const Pagination = ({
   page,
@@ -7,25 +8,29 @@ export const Pagination = ({
 }: {
   page: number;
   total: number;
-  onChange: (page: number) => void;
+  onChange: (value: number) => void;
 }) => {
+  if (total <= 1) return null;
+  const start = Math.max(1, Math.min(page - 2, total - 4));
   return (
-    <div className="pagination gap-3">
-      <span className="item" onClick={() => page > 1 && onChange(page - 1)}>
-        <FaChevronLeft />
-      </span>
-      {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
-        <span
+    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-center gap-1">
+      <IconButton label="Previous page" disabled={page <= 1} onClick={() => onChange(page - 1)}>
+        <ChevronLeft />
+      </IconButton>
+      {Array.from({ length: Math.min(total, 5) }, (_, index) => start + index).map((n) => (
+        <button
           key={n}
-          className={"item " + (n === page ? "active" : "")}
+          type="button"
+          aria-current={page === n ? "page" : undefined}
+          className="size-9 cursor-pointer rounded-full text-sm hover:bg-primary/10 aria-[current=page]:bg-primary aria-[current=page]:text-surface"
           onClick={() => onChange(n)}
         >
           {n}
-        </span>
+        </button>
       ))}
-      <span className="item" onClick={() => page < total && onChange(page + 1)}>
-        <FaChevronRight />
-      </span>
-    </div>
+      <IconButton label="Next page" disabled={page >= total} onClick={() => onChange(page + 1)}>
+        <ChevronRight />
+      </IconButton>
+    </nav>
   );
 };

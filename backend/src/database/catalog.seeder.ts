@@ -4,28 +4,28 @@ import { logger } from "../modules/log/logger.js";
 import { connect } from "./connect.js";
 
 const categoryImages = {
-    "Makanan Berat":
+    "Main Courses":
         "https://images.unsplash.com/photo-1512058564366-18510be2db19?q=80&w=2072&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    "Minuman":
+    "Drinks":
         "https://images.unsplash.com/photo-1551024709-8f23befc6f87?q=80&w=2157&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    "Camilan":
+    "Snacks":
         "https://images.unsplash.com/photo-1621939514649-280e2ee25f60?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
     "Dessert":
         "https://images.unsplash.com/photo-1476887334197-56adbf254e1a?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    "Makanan Sehat":
+    "Healthy Meals":
         "https://images.unsplash.com/photo-1619566636858-adf3ef46400b?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
 };
 const tags = [
-    "Pedas",
-    "Manis",
+    "Spicy",
+    "Sweet",
     "Vegan",
-    "Favorit",
-    "Spesial",
-    "Rekomendasi Chef",
+    "Favorite",
+    "Special",
+    "Chef's Pick",
     "Best Seller",
-    "Sehat",
-    "Dingin",
-    "Hangat",
+    "Healthy",
+    "Cold",
+    "Warm",
 ];
 
 async function seed(collection: typeof Category, names: string[]) {

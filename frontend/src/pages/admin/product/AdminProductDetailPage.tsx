@@ -1,9 +1,10 @@
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useCatalogLabels } from "@/hooks/useCatalogLabels";
-import { ProductForm } from "./components/ProductForm";
 import { useParams } from "react-router-dom";
 import { useProductDetailQuery } from "@/api/product/productQuery";
-import { usePageTitle } from "@/hooks/usePageTitle";
 import { RequestError } from "@/components/ui/RequestError";
+import { Panel, AdminHeading } from "@/components/ui/Section";
+import { ProductForm } from "@/pages/admin/product/components/ProductForm";
 import { Loader } from "@/components/ui/Loader";
 
 export const AdminProductDetailPage = () => {
@@ -16,25 +17,13 @@ export const AdminProductDetailPage = () => {
 
   return (
     <>
-      <div className="flex justify-between gap-3 items-center">
-        <div>
-          <h3 className="text-biru">Add New Product</h3>
-          <p className="text-gray-500">Complete this form</p>
-        </div>
-      </div>
-      <hr className="my-4" />
-      <div style={{ flex: 1, position: "relative" }}>
-        <div
-          style={{
-            position: "absolute",
-            width: "100%",
-            height: "100%",
-            overflowY: "auto",
-          }}
-        >
-          <ProductForm labels={labels} key={product_id ?? "new"} product={query.data?.product} />
-        </div>
-      </div>
+      <AdminHeading
+        title={product_id ? "Edit product" : "New product"}
+        subtitle="Set the menu details, price and image."
+      />
+      <Panel>
+        <ProductForm key={product_id ?? "new"} product={query.data?.product} labels={labels} />
+      </Panel>
     </>
   );
 };

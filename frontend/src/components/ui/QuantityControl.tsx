@@ -1,17 +1,22 @@
-import { FaMinus, FaPlus } from "react-icons/fa6";
-interface Props {
+import { Plus, Minus } from "lucide-react";
+import { IconButton } from "@/components/ui/Button";
+
+export const QuantityControl = ({
+  quantity,
+  onAdd,
+  onReduce,
+}: {
   quantity: number;
   onAdd: () => void;
   onReduce: () => void;
-}
-export const QuantityControl = ({ quantity, onAdd, onReduce }: Props) => (
-  <div className="quantity">
-    <button type="button" className="btn" aria-label="Kurangi jumlah" onClick={onReduce}>
-      <FaMinus />
-    </button>
-    <span className="number">{quantity}</span>
-    <button type="button" className="btn" aria-label="Tambah jumlah" onClick={onAdd}>
-      <FaPlus />
-    </button>
+}) => (
+  <div className="inline-flex items-center gap-1 rounded-full bg-light">
+    <IconButton label="Decrease quantity" onClick={onReduce}>
+      <Minus />
+    </IconButton>
+    <span className="min-w-6 text-center text-sm font-semibold">{quantity}</span>
+    <IconButton label="Increase quantity" onClick={onAdd}>
+      <Plus />
+    </IconButton>
   </div>
 );

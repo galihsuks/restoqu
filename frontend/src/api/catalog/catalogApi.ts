@@ -3,11 +3,12 @@ import type { Page, ApiResponse } from "@/interfaces/api";
 import type { CatalogInput, CatalogItem, CatalogKind } from "@/interfaces/catalog";
 
 export const catalogApi = {
-  list: async (kind: CatalogKind) => {
+  list: async (kind: CatalogKind, keywords?: string, signal?: AbortSignal) => {
     const items: CatalogItem[] = [];
     for (let page = 1; ; page++) {
       const { data } = await api.get<Page<CatalogItem>>("/" + kind, {
-        params: { page, page_size: 100, sort_order: "asc" },
+        signal,
+        params: { keywords, page, page_size: 100, sort_order: "asc" },
       });
       items.push(...data.data);
       if (!data.pagination.has_next) return items;

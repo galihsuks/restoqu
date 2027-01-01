@@ -1,0 +1,41 @@
+type Content = { children: React.ReactNode };
+export const Container = ({ children }: Content) => (
+  <div className="mx-auto w-full max-w-[1000px] px-5 menu:px-8">{children}</div>
+);
+export const Section = ({ children }: Content) => (
+  <Container>
+    <div className="space-y-6 py-8 menu:py-10">{children}</div>
+  </Container>
+);
+export const Heading = ({ children }: Content) => (
+  <h2 className="break-words font-display text-2xl leading-tight text-secondary menu:text-3xl">
+    {children}
+  </h2>
+);
+export const Panel = ({ children }: Content) => (
+  <section className="min-w-0 space-y-5 rounded-2xl border border-line bg-surface p-5 menu:p-7">
+    {children}
+  </section>
+);
+export const AdminHeading = ({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle: string;
+  children?: React.ReactNode;
+}) => (
+  <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
+    <div>
+      <h1 className="font-display text-3xl text-secondary lg:text-4xl">{title}</h1>
+      <p className="mt-1 text-sm text-muted">{subtitle}</p>
+    </div>
+    {children}
+  </header>
+);
+export const Split = ({ children }: Content) => (
+  <div className="grid items-start gap-6 menu:grid-cols-[minmax(0,1fr)_minmax(16rem,32%)]">
+    {children}
+  </div>
+);

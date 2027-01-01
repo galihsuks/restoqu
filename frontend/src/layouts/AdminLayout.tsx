@@ -1,13 +1,11 @@
 import { Outlet } from "react-router-dom";
 import { AdminNavbar } from "@/components/layout/AdminNavbar";
 
-export const AdminLayout = () => {
-  return (
-    <div className="flex" style={{ height: "100svh", width: "100%" }}>
-      <AdminNavbar />
-      <div style={{ flex: 1 }} className="px-7 py-5 flex flex-col">
-        <Outlet />
-      </div>
-    </div>
-  );
-};
+export const AdminLayout = () => (
+  <div className="min-h-svh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <AdminNavbar />
+    <main className="mx-auto w-full max-w-7xl space-y-6 p-5 lg:p-10">
+      <Outlet />
+    </main>
+  </div>
+);

@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
-import { ImagePlus, Link2, Upload, X } from "lucide-react";
+import { Input } from "@/components/ui/Field";
 import { imageUrl, isRemoteImage } from "@/utils/envReader";
+import { useState, useEffect } from "react";
+import { ImagePlus, Link2, Upload, X } from "lucide-react";
 import { imageLinkSchema } from "@/schemas/imageSchema";
 
 interface Props {
@@ -38,8 +39,8 @@ export const ImageField = ({ current, image, disabled, onChange, compact = false
   };
   return (
     <fieldset disabled={disabled} className={compact ? "w-64 max-w-full" : "w-full"}>
-      <legend className="text-sm text-biru mb-2">Image (optional)</legend>
-      <div className="flex bg-gray-100 rounded-lg p-1 mb-2 gap-1">
+      <legend className="text-sm text-secondary mb-2">Image (optional)</legend>
+      <div className="flex bg-light rounded-lg p-1 mb-2 gap-1">
         {(["upload", "url"] as const).map((value) => (
           <button
             key={value}
@@ -47,7 +48,7 @@ export const ImageField = ({ current, image, disabled, onChange, compact = false
             aria-pressed={mode === value}
             className={
               "flex flex-1 items-center justify-center gap-1 rounded-md text-sm py-1 cursor-pointer " +
-              (mode === value ? "bg-white text-ungu shadow-sm" : "text-gray-500")
+              (mode === value ? "bg-surface text-primary shadow-sm" : "text-muted")
             }
             onClick={() => {
               if (mode !== value) {
@@ -71,11 +72,11 @@ export const ImageField = ({ current, image, disabled, onChange, compact = false
         ))}
       </div>
       {mode === "url" && (
-        <input
+        <Input
           aria-label="Public image URL"
           type="url"
           placeholder="https://example.com/image.jpg"
-          className="rounded-lg border border-gray-300 w-full text-sm p-2 mb-2"
+          className="mb-2"
           value={link}
           onChange={(event) => {
             setFailed(undefined);
@@ -98,8 +99,8 @@ export const ImageField = ({ current, image, disabled, onChange, compact = false
           <label
             className={
               compact
-                ? "flex items-center gap-2 cursor-pointer text-sm text-ungu focus-within:ring-2"
-                : "input-gambar-admin focus-within:ring-2"
+                ? "flex items-center gap-2 cursor-pointer text-sm text-primary focus-within:ring-2"
+                : "group relative flex aspect-square w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-light text-muted hover:border-primary focus-within:ring-2"
             }
           >
             <input
@@ -129,7 +130,7 @@ export const ImageField = ({ current, image, disabled, onChange, compact = false
             />
             {src && !broken && (
               <img
-                className={compact ? "w-20 h-12 object-cover rounded-md" : ""}
+                className={compact ? "w-20 h-12 object-cover rounded-md" : "size-full object-cover"}
                 src={src}
                 alt="Image preview"
                 onError={() => setFailed(src)}
@@ -140,7 +141,7 @@ export const ImageField = ({ current, image, disabled, onChange, compact = false
                 compact
                   ? "flex gap-1 items-center"
                   : src && !broken
-                    ? "hover-img"
+                    ? "absolute inset-0 flex flex-col items-center justify-center gap-2 bg-dark/60 text-surface opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
                     : "flex flex-col items-center gap-2"
               }
             >
@@ -165,10 +166,10 @@ export const ImageField = ({ current, image, disabled, onChange, compact = false
             />
           )
         )}
-        {image !== undefined && (
+        {(image !== undefined || fileError) && (
           <button
             type="button"
-            className="flex items-center text-sm gap-1 text-gray-500 cursor-pointer"
+            className="flex items-center text-sm gap-1 text-muted cursor-pointer"
             onClick={reset}
           >
             <X size={16} />
@@ -177,18 +178,18 @@ export const ImageField = ({ current, image, disabled, onChange, compact = false
         )}
       </div>
       {invalid ? (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-danger">
           Enter a valid public HTTP or HTTPS URL.
         </p>
       ) : (
         broken && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-danger">
             Image unavailable. Check the source.
           </p>
         )
       )}
       {fileError && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-danger">
           {fileError}
         </p>
       )}

@@ -1,104 +1,74 @@
-import { useCatalogLabels } from "@/hooks/useCatalogLabels";
-import { Link } from "react-router-dom";
-import { useProductListQuery } from "@/api/product/productQuery";
+import { CatalogImage } from "@/components/ui/CatalogImage";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { Link } from "react-router-dom";
+import { useCatalogLabels } from "@/hooks/useCatalogLabels";
+import { useProductListQuery } from "@/api/product/productQuery";
+import { ButtonLink } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/Notice";
 import { RequestError } from "@/components/ui/RequestError";
-import { ProductCard } from "@/components/shared/ProductCard";
-import { FaArrowRightLong } from "react-icons/fa6";
-
-import { imageUrl } from "@/utils/envReader";
+import { Section, Heading } from "@/components/ui/Section";
+import { Hero } from "@/components/ui/Hero";
+import { ProductGrid } from "@/components/shared/ProductCard";
+import { Loader } from "@/components/ui/Loader";
+import { isFeaturedTag } from "@/utils/productBadge";
+import { ArrowRight } from "lucide-react";
 
 export const HomePage = () => {
   usePageTitle("Home");
   const labels = useCatalogLabels();
-  const favorite = labels.tags.find((name) => name.toLowerCase() === "favorit");
-  const query = useProductListQuery(favorite ? { tags: [favorite] } : {});
+  const featured = labels.tags.filter(isFeaturedTag);
+  const query = useProductListQuery(featured.length ? { tags: featured } : {});
   const products = query.data?.data ?? [];
+
   return (
     <>
-      <div className="home-header">
-        <div className="content">
-          <div className="mt-5 container">
-            <p className="text-white">Restoqu</p>
-            <h1 className="text-white mb-3">
-              Berbagai rasa
-              <br />
-              berpadu menjadi satu
-            </h1>
-            <div style={{ borderLeft: "1px solid white" }} className="ps-5 mb-4">
-              <p className="text-white" style={{ maxWidth: "300px" }}>
-                Bercengkrama bersama keluarga ditemani dengan nuansa elegan dan modern bersama kami
-              </p>
-            </div>
-            <Link to={"/product"} className="btn-putih">
-              <p>Lihat produk</p>
-              <FaArrowRightLong />
-            </Link>
-          </div>
-        </div>
-        <img
-          src="https://images.unsplash.com/photo-1598373182133-52452f7691ef?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-          alt=""
-        />
-      </div>
-      <div className="container mx-auto py-7">
-        <div className="sub-section mb-1">
-          <div className="icon">
-            <img src="img/restoqu-logo-r-white-little.png" alt="" />
-          </div>
-          <p>Categories</p>
-        </div>
-        <h3 className="text-biru">Browse by Category</h3>
-
+      <Hero title="A table for every taste">
+        <p className="max-w-sm border-l-2 border-accent pl-4">
+          Share a meal with the people you love, from the first bite to the last spoonful.
+        </p>
+        <ButtonLink to="/product" variant="light">
+          Explore the menu
+          <ArrowRight />
+        </ButtonLink>
+      </Hero>
+      <Section>
+        <Heading>Browse by category</Heading>
         <RequestError error={labels.error} />
-        {!labels.loading && !labels.error && !labels.categories.length && (
-          <p className="my-5 text-gray-500">Belum ada kategori.</p>
-        )}
-        <div className="container-category my-5">
-          <div className="sub-container gap-2">
-            {labels.categoryItems.map(({ _id, name, image_url }) => (
+        {labels.loading ? (
+          <Loader />
+        ) : !labels.error && !labels.categories.length ? (
+          <EmptyState>No categories yet.</EmptyState>
+        ) : (
+          <div className="flex snap-x gap-3 overflow-x-auto pb-2">
+            {labels.categoryItems.map((item) => (
               <Link
-                key={_id}
-                className="item"
-                to={"/product?category=" + encodeURIComponent(name)}
-                style={{
-                  backgroundColor: "var(--biru)",
-                  backgroundImage: image_url
-                    ? "url(" + JSON.stringify(imageUrl(image_url)) + ")"
-                    : undefined,
-                }}
+                key={item._id}
+                to={"/product?category=" + encodeURIComponent(item.name)}
+                className="group relative isolate flex min-h-28 min-w-40 flex-1 snap-start items-center justify-center overflow-hidden rounded-2xl bg-secondary p-4 text-center font-medium text-surface"
               >
-                <p>{name}</p>
+                {item.image_url && (
+                  <CatalogImage
+                    file={item.image_url}
+                    name={item.name}
+                    className="absolute inset-0 -z-20 size-full transition-transform group-hover:scale-105"
+                  />
+                )}
+                <span className="absolute inset-0 -z-10 bg-dark/50" />
+                {item.name}
               </Link>
             ))}
           </div>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-7">
+          <Heading>{featured.length ? "Featured menu" : "Explore the menu"}</Heading>
+          <ButtonLink to="/product" variant="outline">
+            Full menu
+            <ArrowRight />
+          </ButtonLink>
         </div>
-      </div>
-
-      <div className="container mx-auto">
-        <hr />
-      </div>
-
-      <div className="container mx-auto py-7">
-        <div className="sub-section mb-1">
-          <div className="icon">
-            <img src="img/restoqu-logo-r-white-little.png" alt="" />
-          </div>
-          <p>Menu</p>
-        </div>
-        <h3 className="text-biru">Explore Our Menu</h3>
-
-        <div className="container-product gap-5 my-5">
-          <RequestError error={query.error} />
-          {products.map((item, index) => index < 5 && <ProductCard key={item._id} item={item} />)}
-        </div>
-        <div className="flex justify-center w-full">
-          <Link to={"/product"} className="btn-outline-coklat">
-            <p>Lihat produk</p>
-            <FaArrowRightLong />
-          </Link>
-        </div>
-      </div>
+        <RequestError error={query.error} />
+        {query.isPending ? <Loader /> : <ProductGrid items={products.slice(0, 5)} />}
+      </Section>
     </>
   );
 };

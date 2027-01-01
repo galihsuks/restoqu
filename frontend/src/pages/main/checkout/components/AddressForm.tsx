@@ -1,12 +1,14 @@
-import type { Address, Region } from "@/interfaces/address";
-import { RegionSelector } from "./RegionSelector";
+import { Notice } from "@/components/ui/Notice";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { type Address, type Region } from "@/interfaces/address";
 import { useSaveAddressMutation } from "@/api/address/addressQuery";
 import { useRegionQuery } from "@/api/region/regionQuery";
 import { addressSchema } from "@/schemas/addressSchema";
+import { Button } from "@/components/ui/Button";
+import { Field, Input } from "@/components/ui/Field";
 import { RequestError } from "@/components/ui/RequestError";
-import { FaChevronLeft } from "react-icons/fa6";
+import { RegionSelector } from "@/pages/main/checkout/components/RegionSelector";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 export const AddressForm = ({ address, onClose }: { address?: Address; onClose: () => void }) => {
   const editing = !!address;
@@ -39,7 +41,7 @@ export const AddressForm = ({ address, onClose }: { address?: Address; onClose: 
   const districts = useRegionQuery("districts", regency, !editing);
   const villages = useRegionQuery("villages", district, !editing);
   const resetChildren = (...keys: ("kabupaten" | "kecamatan" | "kelurahan" | "kodepos")[]) => {
-    if (!editing) keys.forEach((key) => setValue(key, ""));
+    keys.forEach((key) => setValue(key, ""));
   };
   const onSubmit = handleSubmit((values) => {
     const name = (code: string, options?: Region[]) =>
@@ -63,83 +65,85 @@ export const AddressForm = ({ address, onClose }: { address?: Address; onClose: 
   return (
     <form onSubmit={onSubmit}>
       <RequestError error={error} />
-      {Object.values(errors)[0]?.message && <p role="alert">{Object.values(errors)[0]?.message}</p>}
-      <div className="flex gap-4 mb-3">
+      <Notice>{Object.values(errors)[0]?.message}</Notice>
+      <div className="grid gap-4 sm:grid-cols-2 mb-4">
         <RegionSelector
-          label="Provinsi"
+          label="Province"
           editing={editing}
           options={provinces.data}
           loading={provinces.isFetching}
-          field={register("provinsi", {
-            onChange: () => resetChildren("kabupaten", "kecamatan", "kelurahan", "kodepos"),
-          })}
+          level="provinces"
+          parentCode={""}
+          value={province}
+          onChange={(code) => {
+            setValue("provinsi", code, { shouldValidate: true });
+            if (!editing) resetChildren("kabupaten", "kecamatan", "kelurahan", "kodepos");
+          }}
         />
         <RegionSelector
-          label="Kabupaten"
+          label="City or regency"
           editing={editing}
           options={regencies.data}
           loading={regencies.isFetching}
-          field={register("kabupaten", {
-            onChange: () => resetChildren("kecamatan", "kelurahan", "kodepos"),
-          })}
+          level="regencies"
+          parentCode={province}
+          value={regency}
+          onChange={(code) => {
+            setValue("kabupaten", code, { shouldValidate: true });
+            if (!editing) resetChildren("kecamatan", "kelurahan", "kodepos");
+          }}
         />
       </div>
-      <div className="flex gap-4 mb-3">
+      <div className="grid gap-4 sm:grid-cols-2 mb-4">
         <RegionSelector
-          label="Kecamatan"
+          label="District"
           editing={editing}
           options={districts.data}
           loading={districts.isFetching}
-          field={register("kecamatan", { onChange: () => resetChildren("kelurahan", "kodepos") })}
+          level="districts"
+          parentCode={regency}
+          value={district}
+          onChange={(code) => {
+            setValue("kecamatan", code, { shouldValidate: true });
+            if (!editing) resetChildren("kelurahan", "kodepos");
+          }}
         />
         <RegionSelector
-          label="Kelurahan"
+          label="Village"
           editing={editing}
           options={villages.data}
           loading={villages.isFetching}
-          field={register("kelurahan", {
-            onChange: (e: React.ChangeEvent<HTMLSelectElement>) => {
-              if (!editing)
-                setValue(
-                  "kodepos",
-                  villages.data?.find((v) => v.code === e.target.value)?.postal_code ?? "",
-                );
-            },
-          })}
+          level="villages"
+          parentCode={district}
+          value={village}
+          onChange={(code) => {
+            setValue("kelurahan", code, { shouldValidate: true });
+            if (!editing)
+              setValue("kodepos", villages.data?.find((v) => v.code === code)?.postal_code ?? "");
+          }}
         />
       </div>
-      <div className="flex gap-4 mb-3">
+      <div className="mb-5 grid gap-4">
         {(editing || village) && (
-          <div className="formulir" style={{ flex: 1 }}>
-            <label>Kodepos</label>
-            <input required placeholder="12345" pattern="[0-9]{5}" {...register("kodepos")} />
-          </div>
+          <Field label="Postal code">
+            <Input required placeholder="12345" pattern="[0-9]{5}" {...register("kodepos")} />
+          </Field>
         )}
-        <div className="formulir" style={{ flex: 1 }}>
-          <label>Detail</label>
-          <input required placeholder="Nama Jalan, Nomor rumah, RT-RW" {...register("detail")} />
-        </div>
+        <Field label="Street address">
+          <Input
+            required
+            placeholder="Street, house number, neighborhood"
+            {...register("detail")}
+          />
+        </Field>
       </div>
-      <div className="flex gap-1">
-        <button
-          type="button"
-          className="btn-biru"
-          style={{ fontSize: "14px" }}
-          onClick={() => {
-            onClose();
-          }}
-        >
-          <FaChevronLeft />
-          <p>Batal</p>
-        </button>
-        <button
-          type="submit"
-          disabled={save.isPending}
-          className="btn-outline-coklat"
-          style={{ fontSize: "14px" }}
-        >
-          Simpan
-        </button>
+      <div className="flex gap-2">
+        <Button variant="plain" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={save.isPending}>
+          Save address
+        </Button>
       </div>
     </form>
   );

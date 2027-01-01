@@ -1,8 +1,6 @@
 import { errorMessage } from "@/api/apiError";
+import { Notice } from "@/components/ui/Notice";
 
-export const RequestError = ({ error }: { error: unknown }) =>
-  error ? (
-    <div role="alert" className="message mb-3">
-      {errorMessage(error)}
-    </div>
-  ) : null;
+export const RequestError = ({ error }: { error: unknown }) => (
+  <Notice>{typeof error === "string" ? error : errorMessage(error)}</Notice>
+);

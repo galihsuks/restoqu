@@ -3,7 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { App } from "./App";
 import "./index.css";
-import "./App.scss";
+
 // Discard only persisted data from the previous Restoqu stores.
 try {
   for (const key of ["user-storage", "cart-storage"]) {

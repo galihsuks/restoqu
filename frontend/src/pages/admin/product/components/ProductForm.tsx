@@ -1,17 +1,18 @@
 import type { Product } from "@/interfaces/product";
-import type { CatalogLabels } from "@/interfaces/catalog";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { Plus, Save, X } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { type CatalogLabels } from "@/interfaces/catalog";
 import { useSaveProductMutation } from "@/api/product/productQuery";
-import { ImageField } from "@/components/shared/ImageField";
 import { errorMessage } from "@/api/apiError";
 import { productSchema } from "@/schemas/productSchema";
-import { FaPlus } from "react-icons/fa6";
-import { IoClose } from "react-icons/io5";
-
-import { MdSaveAlt } from "react-icons/md";
+import { Button, ButtonLink, IconButton } from "@/components/ui/Button";
+import { Field, Input, Textarea } from "@/components/ui/Field";
+import { CatalogSelect } from "./CatalogSelect";
+import { Notice } from "@/components/ui/Notice";
+import { ImageField } from "@/components/shared/ImageField";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 export const ProductForm = ({ product, labels }: { product?: Product; labels: CatalogLabels }) => {
   const navigate = useNavigate();
@@ -55,144 +56,108 @@ export const ProductForm = ({ product, labels }: { product?: Product; labels: Ca
   });
 
   return (
-    <form onSubmit={onSubmit}>
+    <form className="space-y-6" onSubmit={onSubmit}>
       {stale && (
-        <p role="alert" className="message mb-3">
-          The catalog has changed. Select an available category and remove unavailable tags.
-        </p>
+        <Notice tone="warning">
+          Select an available category and remove any unavailable tags.
+        </Notice>
       )}
-      {error && (
-        <div className="bg-red-100 text-sm text-red-700 py-3 px-5 rounded-lg mb-3">{error}</div>
-      )}
-      <div className="flex gap-5">
-        <div style={{ flex: 1 }}>
-          <div className="formulir mb-4">
-            <label>Name</label>
-            <input type="text" required {...register("name")} />
-          </div>
-          <div className="formulir mb-4">
-            <label>Price</label>
-            <input type="number" required {...register("price", { valueAsNumber: true })} />
-          </div>
-          <div className="formulir mb-4">
-            <label>Description</label>
-            <textarea required rows={1} {...register("description")}></textarea>
-          </div>
-          <div className="formulir mb-4">
-            <label>Category</label>
-            {!labels.categories.length && (
-              <p className="text-sm text-gray-500">
-                No categories available.{" "}
-                <Link className="underline" to="/admin/category">
-                  Add a category
-                </Link>{" "}
-                before saving.
-              </p>
-            )}
-            <select
-              required
-              disabled={!labels.categories.length}
-              {...register("category")}
-              value={category}
-            >
-              {!labels.categories.includes(category) && <option value="">Select a category</option>}
-              {labels.categories.map((c, ind_c) => (
-                <option key={ind_c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </div>
-          <p
-            className="text-ungu mb-2"
-            style={{
-              fontSize: "12px",
-              fontWeight: 500,
-            }}
-          >
-            Tags
-          </p>
-
-          {!labels.tags.length && (
-            <p className="text-sm text-gray-500">
-              No tags available.{" "}
-              <Link className="underline" to="/admin/tag">
-                Add a tag
+      <Notice>{error}</Notice>
+      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_16rem]">
+        <div className="min-w-0 space-y-5">
+          <Field label="Name">
+            <Input required {...register("name")} />
+          </Field>
+          <Field label="Price (IDR)">
+            <Input required type="number" min={0} {...register("price", { valueAsNumber: true })} />
+          </Field>
+          <Field label="Description">
+            <Textarea rows={3} required {...register("description")} />
+          </Field>
+          {!labels.categories.length && (
+            <Notice tone="warning">
+              <Link className="underline" to="/admin/category">
+                Add a category
               </Link>{" "}
-              or save without tags.
-            </p>
+              before saving.
+            </Notice>
           )}
-          <div className="container-tags-admin">
-            {tags.map((tag, index) => (
-              <div className="item" key={index}>
-                <select
-                  aria-label={"Tag " + (index + 1)}
-                  value={tag}
-                  onChange={(e) =>
-                    setValue(
-                      "tags",
-                      tags.map((current, i) => (index === i ? e.target.value : current)),
-                      { shouldValidate: true },
-                    )
-                  }
-                >
-                  {!labels.tags.includes(tag) && (
-                    <option value={tag} disabled>
-                      Unavailable
-                    </option>
-                  )}
-                  {labels.tags.map((name) => (
-                    <option key={name} value={name} disabled={tag !== name && tags.includes(name)}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  aria-label={"Remove " + tag}
-                  onClick={() =>
-                    setValue(
-                      "tags",
-                      tags.filter((_, i) => i !== index),
-                      { shouldValidate: true },
-                    )
-                  }
-                >
-                  <IoClose />
-                </button>
-              </div>
-            ))}
-            {nextTag && tags.length < 30 && (
-              <button
-                type="button"
-                className="btn-tambah"
-                aria-label="Add tag"
-                onClick={() => setValue("tags", [...tags, nextTag], { shouldValidate: true })}
-              >
-                <FaPlus />
-              </button>
-            )}
-          </div>
-        </div>
-        <div style={{ width: "250px" }}>
-          <ImageField
-            current={product?.image_url}
-            image={image}
-            disabled={save.isPending}
-            onChange={setImage}
+          <CatalogSelect
+            kind="categories"
+            label="Category"
+            names={labels.categories}
+            value={category}
+            onChange={(name) => setValue("category", name, { shouldValidate: true })}
           />
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium">Tags</legend>
+            {!labels.tags.length && (
+              <Notice tone="info">
+                <Link className="underline" to="/admin/tag">
+                  Add a tag
+                </Link>{" "}
+                or save without tags.
+              </Notice>
+            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {tags.map((tag, index) => (
+                <div className="flex max-w-full items-center" key={index}>
+                  <CatalogSelect
+                    kind="tags"
+                    label={"Tag " + (index + 1)}
+                    names={labels.tags}
+                    value={tag}
+                    taken={tags}
+                    onChange={(name) =>
+                      setValue(
+                        "tags",
+                        tags.map((current, i) => (index === i ? name : current)),
+                        { shouldValidate: true },
+                      )
+                    }
+                  />
+                  <IconButton
+                    danger
+                    label={"Remove " + tag}
+                    onClick={() =>
+                      setValue(
+                        "tags",
+                        tags.filter((_, i) => i !== index),
+                        { shouldValidate: true },
+                      )
+                    }
+                  >
+                    <X />
+                  </IconButton>
+                </div>
+              ))}
+              {nextTag && tags.length < 30 && (
+                <Button
+                  variant="outline"
+                  onClick={() => setValue("tags", [...tags, nextTag], { shouldValidate: true })}
+                >
+                  <Plus />
+                  Add tag
+                </Button>
+              )}
+            </div>
+          </fieldset>
         </div>
+        <ImageField
+          current={product?.image_url}
+          image={image}
+          disabled={save.isPending}
+          onChange={setImage}
+        />
       </div>
-      <div className="flex justify-center items-center">
-        <button
-          type="submit"
-          disabled={save.isPending || !labels.categories.length || stale}
-          className="btn-coklat mt-5 disabled:opacity-50"
-          style={{ width: "300px" }}
-        >
-          <p>Save</p>
-          <MdSaveAlt />
-        </button>
+      <div className="flex justify-end gap-2">
+        <ButtonLink to="/admin/product" variant="plain">
+          Cancel
+        </ButtonLink>
+        <Button disabled={save.isPending || !labels.categories.length || stale} type="submit">
+          <Save />
+          Save product
+        </Button>
       </div>
     </form>
   );

@@ -1,36 +1,53 @@
-import type { UseFormRegisterReturn } from "react-hook-form";
 import type { Region } from "@/interfaces/address";
+import { Field, Input } from "@/components/ui/Field";
+import { Select } from "@/components/ui/Select";
+import { queryKeys } from "@/api/queryKeys";
+import { regionApi, type Level } from "@/api/region/regionApi";
 
 export const RegionSelector = ({
   label,
-  field,
+  level,
+  parentCode,
+  value,
+  onChange,
   editing,
   loading,
   options = [],
 }: {
   label: string;
-  field: UseFormRegisterReturn;
+  level: Level;
+  parentCode: string;
+  value: string;
+  onChange: (value: string) => void;
   editing: boolean;
   loading: boolean;
   options?: Region[];
 }) => {
+  if (editing)
+    return (
+      <Field label={label}>
+        <Input required value={value} onChange={(event) => onChange(event.target.value)} />
+      </Field>
+    );
   return (
-    <div className="formulir" style={{ flex: 1 }}>
-      <label>{label}</label>
-      {editing ? (
-        <input type="text" required {...field} />
-      ) : (
-        <select required {...field}>
-          <option value="">
-            {loading ? "Loading .." : options.length ? "-- Pilih --" : "-- Kosong --"}
-          </option>
-          {options.map((option) => (
-            <option value={option.code} key={option.code}>
-              {option.name}
-            </option>
-          ))}
-        </select>
-      )}
-    </div>
+    <Select
+      key={parentCode}
+      label={label}
+      searchable
+      value={value}
+      onChange={onChange}
+      disabled={!options.length}
+      placeholder={
+        loading ? "Loading…" : options.length ? "Select an option" : "No options available"
+      }
+      options={options.map((region) => ({ value: region.code, label: region.name }))}
+      remote={{
+        key: queryKeys.region(level, parentCode),
+        search: async (keywords, signal) => {
+          const regions = await regionApi.index(level, parentCode, keywords, signal);
+          return regions.map((region) => region.code);
+        },
+      }}
+    />
   );
 };

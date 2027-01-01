@@ -1,110 +1,89 @@
+import { useLoginState } from "@/hooks/useLoginState";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useCartQuery } from "@/api/cart/cartQuery";
 import { useAuthStore } from "@/store/authStore";
-import { IoCartOutline, IoCart } from "react-icons/io5";
-import { RiSearchFill, RiSearchLine, RiUser3Fill, RiUser3Line } from "react-icons/ri";
+import { useCart } from "@/hooks/useCart";
+import { Container } from "@/components/ui/Section";
+import { ShoppingCart, UserRound, Search } from "lucide-react";
 
 export const Navbar = () => {
-  const userToken = useAuthStore((state) => state.session?.token);
-  const { data: cart = [] } = useCartQuery();
-  const [scrollY, setScrollY] = useState(0);
-  const [hoverSearch, setHoverSearch] = useState(false);
-  const [hoverCart, setHoverCart] = useState(false);
-  const [hoverUser, setHoverUser] = useState(false);
-  const [search, setSearch] = useState("");
-  const navigator = useNavigate();
-
+  const loginState = useLoginState();
+  const session = useAuthStore((state) => state.session);
+  const { cart } = useCart();
+  const [scrolled, setScrolled] = useState(window.scrollY > 70);
+  const navigate = useNavigate();
   useEffect(() => {
-    const handleScroll = () => {
-      setScrollY(window.scrollY);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+    const update = () => setScrolled(window.scrollY > 70);
+    window.addEventListener("scroll", update);
+    return () => window.removeEventListener("scroll", update);
   }, []);
-
-  const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    navigator("/product?q=" + encodeURIComponent(search));
-  };
-
+  const count = cart.reduce((sum, item) => sum + item.qty, 0);
   return (
-    <>
-      <nav className={`${scrollY > 70 ? "putih" : ""}`}>
-        <div className={`logo-hp ${scrollY > 70 ? "hide" : ""}`}>
-          <img className="logo-text" src="/img/restoqu-logo-text-white.png" alt="" />
-        </div>
-        <div className="nav container py-2">
-          <div className="flex gap-2 items-center">
+    <nav
+      aria-label="Main"
+      className={
+        "fixed inset-x-0 top-0 z-30 transition-colors " +
+        (scrolled
+          ? "bg-surface text-primary shadow-sm"
+          : "bg-linear-to-b from-dark/60 to-transparent text-surface")
+      }
+    >
+      <Container>
+        <div className="flex min-h-16 items-center gap-3 text-sm menu:gap-6">
+          <Link to="/">
             <img
-              className="logo-text"
-              src={`/img/restoqu-logo-text${scrollY > 70 ? "" : "-white"}.png`}
-              alt=""
+              className="hidden h-7 menu:block"
+              src={scrolled ? "/img/restoqu-logo-text.png" : "/img/restoqu-logo-text-white.png"}
+              alt="Restoqu home"
             />
-            <img className="logo-r" src="/img/restoqu-logo-r.png" alt="" />
-          </div>
-          <div className="list">
-            <Link to={"/"}>Home</Link>
-            <Link to={"/product"}>Products</Link>
-          </div>
-          <div className="icons">
-            <form onSubmit={handleSearch} className="flex items-center gap-2">
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                }}
-              />
-              <button
-                type="submit"
-                className="icon"
-                onMouseEnter={() => {
-                  setHoverSearch(true);
-                }}
-                onMouseLeave={() => {
-                  setHoverSearch(false);
-                }}
-              >
-                {hoverSearch ? <RiSearchFill /> : <RiSearchLine />}
-              </button>
-            </form>
-            <Link
-              to={"/cart"}
-              className="icon"
-              onMouseEnter={() => {
-                setHoverCart(true);
-              }}
-              onMouseLeave={() => {
-                setHoverCart(false);
-              }}
-            >
-              {cart.length > 0 && (
-                <span>
-                  {cart.reduce((prev, curr) => {
-                    return prev + curr.qty;
-                  }, 0)}
-                </span>
-              )}
-              {hoverCart ? <IoCart /> : <IoCartOutline />}
-            </Link>
-            <Link
-              to={userToken ? "/account" : "/login"}
-              className="icon"
-              onMouseEnter={() => {
-                setHoverUser(true);
-              }}
-              onMouseLeave={() => {
-                setHoverUser(false);
-              }}
-            >
-              {hoverUser ? <RiUser3Fill /> : <RiUser3Line />}
-            </Link>
-          </div>
+            <img
+              className={"w-6 menu:hidden " + (scrolled ? "" : "brightness-0 invert")}
+              src="/img/restoqu-logo-r.png"
+              alt="Home"
+            />
+          </Link>
+          <Link className="ml-auto hidden menu:block hover:underline" to="/">
+            Home
+          </Link>
+          <Link className="hover:underline" to="/product">
+            Menu
+          </Link>
+          <form
+            className="flex min-w-0 flex-1 items-center border-b border-current menu:ml-auto menu:max-w-44"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const term = String(new FormData(event.currentTarget).get("q") ?? "").trim();
+              navigate(term ? "/product?q=" + encodeURIComponent(term) : "/product");
+            }}
+          >
+            <input
+              aria-label="Search menu"
+              name="q"
+              maxLength={100}
+              className="min-w-0 flex-1 py-1 outline-none placeholder:text-current/80"
+              placeholder="Search"
+            />
+            <button aria-label="Search" className="cursor-pointer p-1">
+              <Search size={17} />
+            </button>
+          </form>
+          <Link to="/cart" className="relative" aria-label={"Cart, " + count + " items"}>
+            <ShoppingCart size={20} />
+            {count > 0 && (
+              <span className="absolute -right-2 -top-2 rounded-full bg-primary px-1 text-[10px] text-surface">
+                {count}
+              </span>
+            )}
+          </Link>
+          <Link
+            aria-label={session ? "My account" : "Log in"}
+            to={session ? "/account" : "/login"}
+            state={session ? undefined : loginState}
+          >
+            <UserRound size={20} />
+          </Link>
         </div>
-      </nav>
-    </>
+      </Container>
+    </nav>
   );
 };

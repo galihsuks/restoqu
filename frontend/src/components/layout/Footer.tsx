@@ -1,22 +1,22 @@
+import { useLoginState } from "@/hooks/useLoginState";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "@/store/authStore";
 
 export const Footer = () => {
-  const userToken = useAuthStore((state) => state.session?.token);
-
+  const loginState = useLoginState();
+  const session = useAuthStore((state) => state.session);
   return (
-    <footer className="container mx-auto">
-      <div className="flex justify-center gap-7 py-2">
-        <Link to={"/"}>Home</Link>
-        <Link to={"/product"}>Products</Link>
-        <Link to={userToken ? "/account" : "/login"}>{userToken ? "Account" : "Login"}</Link>
-      </div>
-      <div
-        className="flex justify-center py-2"
-        style={{ borderTop: "1px solid rgb(197, 197, 197)" }}
-      >
-        <p className="text-gray-400">©2025 All rights reserved</p>
-      </div>
+    <footer className="mt-auto border-t border-line py-6 text-center text-sm">
+      <nav className="flex justify-center gap-6 text-primary">
+        <Link to="/">Home</Link>
+        <Link to="/product">Menu</Link>
+        <Link to={session ? "/account" : "/login"} state={session ? undefined : loginState}>
+          {session ? "Account" : "Log in"}
+        </Link>
+      </nav>
+      <p className="mt-3 text-xs text-muted">
+        © {new Date().getFullYear()} Restoqu. All rights reserved.
+      </p>
     </footer>
   );
 };
