@@ -30,13 +30,14 @@ export const ProductForm = ({
     handleSubmit,
     watch,
     setValue,
-    formState: { errors },
+    formState: { errors, dirtyFields },
   } = useForm({
     resolver: zodResolver(productSchema),
     defaultValues: {
       code: initialCode,
       name: product?.name ?? "",
       price: product?.price ?? 0,
+      stock: product?.stock ?? 0,
       description: product?.description ?? "",
       category: product?.category?.name ?? labels.categories[0] ?? "",
       tags: product?.tags.map((tag) => tag.name) ?? [],
@@ -54,13 +55,14 @@ export const ProductForm = ({
     errors.code?.message ||
     errors.name?.message ||
     errors.price?.message ||
+    errors.stock?.message ||
     errors.category?.message ||
     errors.description?.message ||
     (errors.tags ? "Invalid tags" : "");
   const onSubmit = handleSubmit((values) => {
     if (stale || !labels.categories.length || save.isPending) return;
     save.mutate(
-      { values, id: product?._id, image },
+      { values, id: product?._id, image, updateStock: !product || !!dirtyFields.stock },
       { onSuccess: (message) => navigate("/admin/product", { state: { message } }) },
     );
   });
@@ -89,6 +91,15 @@ export const ProductForm = ({
           </Field>
           <Field label="Price (IDR)">
             <Input required type="number" min={0} {...register("price", { valueAsNumber: true })} />
+          </Field>
+          <Field label="Stock">
+            <Input
+              required
+              type="number"
+              min={0}
+              step={1}
+              {...register("stock", { valueAsNumber: true })}
+            />
           </Field>
           <Field label="Description">
             <Textarea rows={3} required {...register("description")} />

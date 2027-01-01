@@ -15,14 +15,18 @@ export const productApi = {
   save: async ({
     id,
     values,
+    updateStock,
     image,
   }: {
     id?: string;
     values: ProductValues;
+    updateStock: boolean;
     image?: File | string;
   }) => {
     const body = new FormData();
-    const { tags, ...fields } = values;
+    const { tags, stock, ...fields } = values;
+    // Editing other fields must not restore units sold since the form opened.
+    if (updateStock) body.append("stock", String(stock));
     for (const [key, value] of Object.entries(fields)) body.append(key, String(value));
     if (!tags.length) body.append("clear_tags", "true");
     tags.forEach((tag) => body.append("tags[]", tag));

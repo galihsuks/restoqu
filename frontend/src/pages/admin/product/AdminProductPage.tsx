@@ -83,7 +83,9 @@ export const AdminProductPage = () => {
       {query.isPending ? (
         <Loader />
       ) : products.length ? (
-        <AdminTable columns={["No.", "Image", "Code", "Name", "Price", "Category", "Actions"]}>
+        <AdminTable
+          columns={["No.", "Image", "Code", "Name", "Price", "Stock", "Category", "Actions"]}
+        >
           {products.map((item, index) => (
             <tr key={item._id}>
               <td>{index + 1 + (page - 1) * 10}</td>
@@ -96,6 +98,7 @@ export const AdminProductPage = () => {
                 <p className="max-w-xs truncate text-xs text-muted">{item.description}</p>
               </td>
               <td className="whitespace-nowrap">{formatCurrency(item.price)}</td>
+              <td className={item.stock ? "" : "font-medium text-danger"}>{item.stock}</td>
               <td>{item.category?.name ?? ""}</td>
               <td>
                 <div className="flex items-center gap-1">

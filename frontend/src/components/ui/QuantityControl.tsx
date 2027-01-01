@@ -3,10 +3,12 @@ import { IconButton } from "@/components/ui/Button";
 
 export const QuantityControl = ({
   quantity,
+  stock,
   onAdd,
   onReduce,
 }: {
   quantity: number;
+  stock: number;
   onAdd: () => void;
   onReduce: () => void;
 }) => (
@@ -15,7 +17,11 @@ export const QuantityControl = ({
       <Minus />
     </IconButton>
     <span className="min-w-6 text-center text-sm font-semibold">{quantity}</span>
-    <IconButton label="Increase quantity" onClick={onAdd}>
+    <IconButton
+      disabled={quantity >= Math.min(stock, 999)}
+      label="Increase quantity"
+      onClick={onAdd}
+    >
       <Plus />
     </IconButton>
   </div>

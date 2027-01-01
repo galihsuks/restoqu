@@ -5,6 +5,7 @@ export interface Product extends Label {
   _id: string;
   code?: string;
   description?: string;
+  stock: number;
   price: number;
   image_url?: string;
   category?: Label | null;

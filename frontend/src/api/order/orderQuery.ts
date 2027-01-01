@@ -1,4 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { refreshAvailability } from "../cart/cartQuery";
 import { orderApi } from "./orderApi";
 import { queryKeys } from "../queryKeys";
 import { queryClient } from "@/lib/queryClient";
@@ -23,9 +24,13 @@ export const useCheckoutMutation = () =>
   useMutation({
     scope: { id: "cart" },
     mutationFn: orderApi.checkout,
+    onError: refreshAvailability,
     onSuccess: async () => {
       await queryClient.cancelQueries({ queryKey: queryKeys.cart });
       queryClient.setQueryData(queryKeys.cart, []);
-      await invalidate();
+      await Promise.all([
+        invalidate(),
+        queryClient.invalidateQueries({ queryKey: queryKeys.products }),
+      ]);
     },
   });

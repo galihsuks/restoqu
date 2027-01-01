@@ -23,6 +23,7 @@ const product = z.object({
     _id: z.string(),
     code: z.string().optional(),
     name: text,
+    stock: z.number().int().nonnegative(),
     price: z.number(),
     image_url: z.string().optional(),
     category: named.nullable().optional(),

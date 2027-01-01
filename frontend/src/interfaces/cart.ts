@@ -3,6 +3,7 @@ export interface CartInput {
   qty: number;
 }
 export interface CartItem extends CartInput {
+  stock: number;
   name: string;
   price: number;
   image_url?: string;

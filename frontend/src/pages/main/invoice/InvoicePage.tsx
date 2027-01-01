@@ -32,26 +32,25 @@ export const InvoicePage = () => {
         {query.isPending && <Loader />}
         {invoice && (
           <>
-            <Heading>
+            <p className="text-sm menu:text-base text-center mb-1">
               {String(invoice.order.order_number).padStart(5, "0")}/INV/RESTOQU/
               {formatDateInv(invoice.createdAt)}
-            </Heading>
+            </p>
+            <p className="text-xs menu:text-sm text-center text-sm text-muted">
+              Issued {formatDate(invoice.createdAt).date} at {formatDate(invoice.createdAt).time}
+            </p>
             <div className="grid items-start gap-6 menu:grid-cols-2">
               <Panel>
-                <p className="text-sm text-muted">
-                  Issued {formatDate(invoice.createdAt).date} at{" "}
-                  {formatDate(invoice.createdAt).time}
-                </p>
                 <div>
-                  <p className="text-sm text-muted">Invoice total</p>
+                  <p className="text-xs menu:text-sm text-muted">Invoice total</p>
                   <Heading>{formatCurrency(invoice.total)}</Heading>
                 </div>
                 <OrderStatusBadge order={invoice.order} />
                 <div>
-                  <p className="text-sm text-muted">Virtual account number</p>
-                  <p className="text-xl font-semibold">0001234567</p>
+                  <p className="text-xs menu:text-sm text-muted">Virtual account number</p>
+                  <p className="text-lg menu:text-xl font-semibold">0001234567</p>
                 </div>
-                <p className="text-sm text-muted">
+                <p className="text-xs menu:text-sm text-muted">
                   After payment, send your receipt to{" "}
                   <a className="text-primary underline" href="https://wa.me/+6212345678s">
                     customer support on WhatsApp

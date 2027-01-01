@@ -10,13 +10,13 @@ export const OrderDetails = ({
   items: Order["order_items"];
 }) => (
   <div className="space-y-4">
-    <h3 className="font-semibold">Delivery address</h3>
-    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+    <h3 className="text-sm menu:text-base font-semibold">Delivery address</h3>
+    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-xs menu:text-sm">
       {[
         ["Street", address.detail],
         ["Village", address.kelurahan],
         ["District", address.kecamatan],
-        ["City or regency", address.kabupaten],
+        ["City/regency", address.kabupaten],
         ["Province", address.provinsi],
       ].map(([label, value]) => (
         <Fragment key={label}>
@@ -25,7 +25,7 @@ export const OrderDetails = ({
         </Fragment>
       ))}
     </dl>
-    <h3 className="border-t border-line pt-4 font-semibold">Order items</h3>
+    <h3 className="text-sm menu:text-base border-t border-line pt-4 font-semibold">Order items</h3>
     <LineItems items={items} />
   </div>
 );

@@ -6,9 +6,8 @@ import { useParams } from "react-router-dom";
 import { useProductDetailQuery } from "@/api/product/productQuery";
 import { useCart } from "@/hooks/useCart";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { Notice } from "@/components/ui/Notice";
 import { RequestError } from "@/components/ui/RequestError";
-import { Section, Heading } from "@/components/ui/Section";
+import { Section, Heading, Eyebrow } from "@/components/ui/Section";
 import { Hero } from "@/components/ui/Hero";
 import { QuantityControl } from "@/components/ui/QuantityControl";
 import { ProductGrid } from "@/components/shared/ProductCard";
@@ -47,25 +46,50 @@ export const ProductDetailPage = () => {
                 name={product.name}
                 file={product.image_url}
               />
-              <div className="space-y-4">
-                <Heading>{product.name}</Heading>
-                {product.code && (
-                  <p className="break-all text-xs text-muted">Product code: {product.code}</p>
+              <div className="min-w-0 space-y-4 menu:space-y-5">
+                <div className="space-y-0.5 menu:space-y-1">
+                  <Heading>{product.name}</Heading>
+                  {product.code && <p className="text-xs text-muted">{product.code}</p>}
+                </div>
+                {product.tags.length > 0 && (
+                  <ul aria-label="Product tags" className="flex flex-wrap gap-1 menu:gap-2">
+                    {product.tags.map((tag) => (
+                      <li
+                        key={tag.name}
+                        className="max-w-full rounded-full bg-primary/10 px-3 py-1 text-[11px] menu:text-xs font-medium wrap-anywhere text-primary"
+                      >
+                        {tag.name}
+                      </li>
+                    ))}
+                  </ul>
                 )}
-                <Notice tone="success">In stock</Notice>
-                <p className="text-muted">{product.description}</p>
-                <p className="text-2xl font-semibold text-primary">
-                  {formatCurrency(product.price)}
-                </p>
+                {product.description && (
+                  <p className="text-muted text-xs menu:text-sm">{product.description}</p>
+                )}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-5">
+                  <p className="text-xl menu:text-2xl font-semibold text-primary">
+                    {formatCurrency(product.price)}
+                  </p>
+                  <p
+                    className={
+                      "inline-flex items-center gap-1.5 text-xs menu:text-sm font-medium tabular-nums " +
+                      (product.stock > 0 ? "text-success" : "text-danger")
+                    }
+                  >
+                    <span aria-hidden="true" className="size-2 rounded-full bg-current" />
+                    {product.stock > 0 ? product.stock + " available" : "Out of stock"}
+                  </p>
+                </div>
                 <RequestError error={error} />
                 {itemCart ? (
                   <QuantityControl
                     quantity={itemCart.qty}
+                    stock={product.stock}
                     onAdd={() => handleAddCart(product._id)}
                     onReduce={() => handleReduceCart(product._id)}
                   />
                 ) : (
-                  <Button onClick={() => handleAddProduct(product)}>
+                  <Button disabled={!product.stock} onClick={() => handleAddProduct(product)}>
                     <ShoppingCart />
                     Add to cart
                   </Button>
@@ -73,14 +97,15 @@ export const ProductDetailPage = () => {
               </div>
             </div>
             {products.length > 0 && (
-              <>
+              <div className="mt-10 space-y-6">
+                <Eyebrow>Menu</Eyebrow>
                 <Heading>You may also like</Heading>
                 <ProductGrid items={products.slice(0, 5)} />
                 <ButtonLink to="/product" variant="outline">
                   View menu
                   <ArrowRight />
                 </ButtonLink>
-              </>
+              </div>
             )}
           </Section>
         </>

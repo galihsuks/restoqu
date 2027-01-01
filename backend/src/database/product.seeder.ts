@@ -6,6 +6,7 @@ import { logger } from "../modules/log/logger.js";
 import { connect } from "./connect.js";
 import { products } from "./product.data.js";
 
+const initialStock = 20;
 const collation = { locale: "en", strength: 2 };
 
 async function resolveLabels(collection: typeof Category, names: string[]) {
@@ -38,6 +39,7 @@ async function seedProducts() {
         const { name, description, price, image_url } = productInput.parse(item);
         return {
             name,
+            stock: initialStock,
             description,
             price,
             image_url,
@@ -47,6 +49,11 @@ async function seedProducts() {
     });
 
     await Product.init();
+    await Product.updateMany(
+        { name: { $in: rows.map((row) => row.name) }, stock: { $exists: false } },
+        { $set: { stock: initialStock } },
+        { collation, timestamps: false },
+    );
     const missingCode = { $or: [{ code: null }, { code: "" }] };
     let backfilled = 0;
     for await (const item of Product.find(missingCode).select("_id").sort({ _id: 1 }).cursor()) {

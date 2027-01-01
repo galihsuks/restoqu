@@ -21,8 +21,10 @@ export const Hero = ({
 }) => (
   <header
     className={
-      "relative isolate flex items-center overflow-hidden bg-secondary pt-24 text-surface " +
-      (children ? "min-h-[70svh] pb-16" : "min-h-64 pb-16")
+      "relative isolate flex items-center overflow-hidden bg-secondary text-surface " +
+      (children
+        ? "min-h-[70svh] pb-16 pt-24"
+        : "min-h-30 menu:min-h-64 pb-10 pt-20 menu:pb-16 menu:pt-24")
     }
   >
     <img
@@ -44,8 +46,10 @@ export const Hero = ({
     <Container>
       <div className={`px-5 ${children ? "" : "flex justify-center"}`}>
         <div className={`max-w-xl ${children ? "space-y-5" : "space-y-2"}`}>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em]">{eyebrow}</p>
-          <h1 className="font-display text-4xl leading-tight menu:text-5xl">{title}</h1>
+          <p className="text-[10px] menu:text-xs font-semibold uppercase tracking-[0.2em]">
+            {eyebrow}
+          </p>
+          <h1 className="font-display text-3xl leading-tight menu:text-5xl">{title}</h1>
           {children}
         </div>
       </div>

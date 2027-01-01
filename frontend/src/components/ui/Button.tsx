@@ -42,7 +42,7 @@ export const IconButton = ({
     aria-label={label}
     title={label}
     className={
-      "inline-grid size-9 shrink-0 cursor-pointer place-items-center rounded-full transition-colors disabled:opacity-50 [&_svg]:size-4 " +
+      "inline-grid size-6 menu:size-9 shrink-0 cursor-pointer place-items-center rounded-full transition-colors disabled:opacity-50 [&_svg]:size-4 " +
       (danger ? "text-danger hover:bg-danger/10" : "text-primary hover:bg-primary/10")
     }
     {...props}

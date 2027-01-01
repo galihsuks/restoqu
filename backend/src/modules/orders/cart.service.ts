@@ -34,7 +34,9 @@ export async function cart(
         .filter((i) => items || byId.has(i.product_id))
         .map((i) => {
             const p = found(byId.get(i.product_id.toLowerCase()));
+            if ((items || checkingOut) && i.qty > p.stock) throw new AppError("INSUFFICIENT_STOCK");
             return {
+                stock: p.stock,
                 product_id: p._id,
                 name: p.name,
                 price: p.price,

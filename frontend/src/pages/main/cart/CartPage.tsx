@@ -5,8 +5,8 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { formatCurrency } from "@/utils/currencyFormatter";
 import { Link } from "react-router-dom";
 import { useCart } from "@/hooks/useCart";
-import { ButtonLink, IconButton } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/Notice";
+import { Button, ButtonLink, IconButton } from "@/components/ui/Button";
+import { EmptyState, Notice } from "@/components/ui/Notice";
 import { RequestError } from "@/components/ui/RequestError";
 import { Section, Split } from "@/components/ui/Section";
 import { Hero } from "@/components/ui/Hero";
@@ -16,7 +16,16 @@ import { Loader } from "@/components/ui/Loader";
 
 export const CartPage = () => {
   usePageTitle("Cart");
-  const { cart, loading, error, handleAddCart, handleReduceCart, handleDeleteCart } = useCart();
+  const {
+    cart,
+    loading,
+    error,
+    exceedsStock,
+    adjustStock,
+    handleAddCart,
+    handleReduceCart,
+    handleDeleteCart,
+  } = useCart();
   if (loading) return <Loader />;
 
   return (
@@ -45,10 +54,13 @@ export const CartPage = () => {
                       className="size-20 rounded-xl"
                     />
                     <div>
-                      <p className="text-xs text-muted">
-                        {item.product_category ?? ""}
-                      </p>
+                      <p className="text-xs text-muted">{item.product_category ?? ""}</p>
                       <p className="font-medium">{item.name}</p>
+                      {item.qty > item.stock && (
+                        <p className="text-sm text-danger">
+                          {item.stock ? "Only " + item.stock + " available" : "Out of stock"}
+                        </p>
+                      )}
                       <p className="text-sm text-primary">
                         {formatCurrency(item.price)} × {item.qty}
                       </p>
@@ -57,6 +69,7 @@ export const CartPage = () => {
                   <div className="flex items-center gap-2">
                     <QuantityControl
                       quantity={item.qty}
+                      stock={item.stock}
                       onAdd={() => handleAddCart(item.product_id)}
                       onReduce={() => handleReduceCart(item.product_id)}
                     />
@@ -72,10 +85,21 @@ export const CartPage = () => {
               ))}
             </ul>
             <CartSummary cart={cart}>
-              <ButtonLink full to="/checkout">
-                Checkout
-                <ArrowRight />
-              </ButtonLink>
+              {exceedsStock ? (
+                <div className="space-y-3">
+                  <Notice tone="warning">
+                    Adjust quantities and remove sold-out items to save your cart.
+                  </Notice>
+                  <Button full onClick={adjustStock}>
+                    Adjust to available stock
+                  </Button>
+                </div>
+              ) : (
+                <ButtonLink full to="/checkout">
+                  Checkout
+                  <ArrowRight />
+                </ButtonLink>
+              )}
             </CartSummary>
           </Split>
         )}

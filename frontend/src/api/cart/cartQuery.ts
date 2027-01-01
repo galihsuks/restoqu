@@ -5,6 +5,13 @@ import { queryClient } from "@/lib/queryClient";
 import { useAuthStore } from "@/store/authStore";
 import type { CartItem } from "@/interfaces/cart";
 
+export const refreshAvailability = async () => {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: queryKeys.cart }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.products }),
+  ]);
+};
+
 export const useCartQuery = () => {
   const enabled = useAuthStore((state) => !!state.session);
   return useQuery({ queryKey: queryKeys.cart, queryFn: cartApi.index, enabled });
@@ -19,6 +26,9 @@ export const useUpdateCartMutation = () => {
       await queryClient.cancelQueries({ queryKey: queryKeys.cart });
       if (!isCurrent()) throw new Error("Cart unavailable");
       return cartApi.replace(cart.map(({ product_id, qty }) => ({ product_id, qty })));
+    },
+    onError: async () => {
+      if (isCurrent()) await refreshAvailability();
     },
     onSuccess: async (cart) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.cart });

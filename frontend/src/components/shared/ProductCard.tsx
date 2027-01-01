@@ -15,11 +15,11 @@ const ProductBadge = ({ tags }: { tags: Product["tags"] }) => {
   return (
     <span
       className={
-        "absolute top-2 right-2 flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-surface " +
+        "absolute top-1 right-1 menu:top-2 menu:right-2 flex items-center gap-1 rounded-full px-3 py-1 text-[10px] menu:text-xs font-medium text-surface " +
         (bestSeller ? "bg-primary" : "bg-secondary")
       }
     >
-      <Icon aria-hidden="true" className="size-3" />
+      <Icon aria-hidden="true" className="size-2.5 menu:size-3" />
       {badge}
     </span>
   );
@@ -34,11 +34,18 @@ export const ProductCard = ({ item }: { item: Product }) => (
         name={item.name}
         className="size-full transition-transform duration-300 group-hover:scale-105"
       />
-      <ProductBadge tags={item.tags} />
+      {item.stock > 0 ? (
+        <ProductBadge tags={item.tags} />
+      ) : (
+        <span className="absolute inset-x-0 bottom-0 bg-dark/80 py-2 text-center text-xs font-medium text-surface">
+          Out of stock
+        </span>
+      )}
     </div>
-    <h3 className="text-xs menu:text-sm font-medium break-words group-hover:text-primary">
-      {item.name}
-    </h3>
+    <div className="flex">
+      <h3 className="text-xs menu:text-sm font-medium group-hover:text-primary">{item.name}</h3>
+      <span className="block w-[10px] h-[10px]"></span>
+    </div>
     <p className="menu:mt-1 text-sm text-primary">{formatCurrency(item.price)}</p>
   </Link>
 );
@@ -51,7 +58,8 @@ export const ProductGrid = ({
 }) => (
   <div
     className={
-      "grid grid-cols-2 gap-x-4 gap-y-7 menu:grid-cols-3 " + (compact ? "" : "lg:grid-cols-5")
+      "grid grid-cols-2 gap-x-3 gap-y-5 menu:gap-x-4 menu:gap-y-7 menu:grid-cols-3 " +
+      (compact ? "" : "lg:grid-cols-5")
     }
   >
     {items.map((item) => (

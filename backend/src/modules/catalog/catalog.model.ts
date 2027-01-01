@@ -26,6 +26,13 @@ export const Product = model(
                 uppercase: true,
                 match: productCodePattern,
             },
+            stock: {
+                type: Number,
+                required: true,
+                default: 0,
+                min: 0,
+                validate: Number.isSafeInteger,
+            },
             description: String,
             price: { type: Number, required: true },
             image_url: String,

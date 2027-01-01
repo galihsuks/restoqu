@@ -1,3 +1,4 @@
+import { Product } from "../catalog/catalog.model.js";
 import { Types } from "mongoose";
 import { Address, CartItem, Order, OrderItem, Invoice, statuses } from "./order.model.js";
 import { cart } from "./cart.service.js";
@@ -38,7 +39,18 @@ export function checkout(user: string, address: string) {
             }));
             const sub_total = lines.reduce((sum, i) => sum + i.price * i.qty, 0);
             const common = { user, delivery_address, delivery_fee };
+            const reserved: typeof lines = [];
             try {
+                // Check and decrement together so concurrent checkouts cannot oversell.
+                for (const line of lines) {
+                    const result = await Product.updateOne(
+                        { _id: line.product, stock: { $gte: line.qty } },
+                        { $inc: { stock: -line.qty } },
+                        { session: session ?? undefined, timestamps: false },
+                    );
+                    if (!result.modifiedCount) throw new AppError("INSUFFICIENT_STOCK");
+                    reserved.push(line);
+                }
                 await OrderItem.insertMany(lines, { session: session ?? undefined });
                 const data = await new Order({
                     ...common,
@@ -57,6 +69,13 @@ export function checkout(user: string, address: string) {
             } catch (error) {
                 if (!session)
                     await Promise.all([
+                        ...reserved.map((line) =>
+                            Product.updateOne(
+                                { _id: line.product },
+                                { $inc: { stock: line.qty } },
+                                { timestamps: false },
+                            ),
+                        ),
                         OrderItem.deleteMany({ order }),
                         Order.deleteOne({ _id: order }),
                         Invoice.deleteOne({ order }),

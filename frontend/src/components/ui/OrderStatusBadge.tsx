@@ -13,7 +13,10 @@ export const OrderStatusBadge = ({
   order: Pick<Order, "status" | "payment_submitted_at">;
 }) => (
   <span
-    className={"inline-flex rounded-full px-3 py-1 text-xs font-medium " + colors[order.status]}
+    className={
+      "inline-flex rounded-full px-3 py-1 text-[10px] menu:text-xs font-medium " +
+      colors[order.status]
+    }
   >
     {order.status === "waiting_payment" && order.payment_submitted_at
       ? "Payment submitted"

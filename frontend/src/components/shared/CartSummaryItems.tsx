@@ -4,7 +4,7 @@ import { type CartItem } from "@/interfaces/cart";
 import { Heading, Panel } from "@/components/ui/Section";
 
 export const LineItems = ({ items }: { items: Order["order_items"] }) => (
-  <ul className="space-y-3 text-sm">
+  <ul className="space-y-2 menu:space-y-3 text-[11px] menu:text-xs menu:text-sm">
     {items.map((item, index) => (
       <li key={index} className="flex justify-between gap-3">
         <span className="break-words">
@@ -30,7 +30,7 @@ export const CartSummary = ({
       <Heading>Summary</Heading>
       <LineItems items={cart} />
       {fee !== undefined && (
-        <p className="flex justify-between gap-2 text-sm text-muted">
+        <p className="flex justify-between gap-2 text-xs menu:text-sm text-muted">
           Delivery fee<span>{fee === null ? "…" : formatCurrency(fee)}</span>
         </p>
       )}

@@ -147,7 +147,7 @@ export const Select = ({
           />
           <ChevronDown
             className={
-              "pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted transition-transform " +
+              "pointer-events-none absolute right-3 top-1/2 size-3 menu:size-4 -translate-y-1/2 text-muted transition-transform " +
               (expanded ? "rotate-180" : "")
             }
           />
@@ -155,7 +155,7 @@ export const Select = ({
       </Field>
       {expanded && (
         <div
-          className="absolute inset-x-0 top-full z-50 mt-1 rounded-xl border border-line bg-surface p-1 text-sm text-dark shadow-lg"
+          className="absolute inset-x-0 top-full z-50 mt-1 rounded-xl border border-line bg-surface p-1 text-xs menu:text-sm text-dark shadow-lg"
           onMouseDown={(event) => event.preventDefault()}
         >
           <ul

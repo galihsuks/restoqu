@@ -25,7 +25,7 @@ export const Heading = ({ children }: Content) => (
   </h2>
 );
 export const Panel = ({ children }: Content) => (
-  <section className="min-w-0 space-y-5 rounded-2xl border border-line bg-surface p-5 menu:p-7">
+  <section className="min-w-0 space-y-4 menu:space-y-5 rounded-2xl border border-line bg-surface p-5 menu:p-7">
     {children}
   </section>
 );

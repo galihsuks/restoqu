@@ -27,6 +27,7 @@ export const productInput = z.object({
     code: z.string().trim().toUpperCase().regex(productCodePattern).optional(),
     name: text.min(3),
     image_url: imageLinkSchema.optional(),
+    stock: z.coerce.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
     price: z.coerce.number().int().min(0).max(1e10),
     clear_tags: z.enum(["true", "false"]).optional(),
     description: z.string().max(1000).optional(),

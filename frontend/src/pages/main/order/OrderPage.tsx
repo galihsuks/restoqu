@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useOrderListQuery } from "@/api/order/orderQuery";
+import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/Notice";
 import { RequestError } from "@/components/ui/RequestError";
 import { Pagination } from "@/components/ui/Pagination";
@@ -9,7 +10,7 @@ import { OrderCard } from "@/pages/main/order/components/OrderCard";
 import { Loader } from "@/components/ui/Loader";
 
 export const OrderPage = () => {
-  usePageTitle("Order");
+  usePageTitle("My orders");
   const [page, setPage] = useState(1);
   const query = useOrderListQuery(page);
   const pagination = query.data?.pagination;
@@ -21,7 +22,13 @@ export const OrderPage = () => {
       {query.isPending ? (
         <Loader />
       ) : (
-        !query.error && !orders.length && <EmptyState>No orders yet.</EmptyState>
+        !query.error &&
+        !orders.length && (
+          <EmptyState>
+            <p className="mb-4">No orders yet.</p>
+            <ButtonLink to="/product">Explore the menu</ButtonLink>
+          </EmptyState>
+        )
       )}
       {orders.map((order) => (
         <OrderCard key={order._id} order={order} />

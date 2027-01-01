@@ -6,6 +6,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { env, secret } from "../../config/env.js";
+import { write } from "../../database/write.js";
 import { nextNumber } from "../../database/sequence.js";
 import { AppError } from "../../constants/responses.js";
 import { text } from "../../utils/pagination.js";
@@ -91,6 +92,57 @@ async function issue(res: Response, userId: string, previous?: string) {
     return { data: { user, token } };
 }
 
+export const profileInput = z
+    .object({
+        full_name: signup.shape.full_name.optional(),
+        email: signup.shape.email.optional(),
+        current_password: credentials.shape.password.optional(),
+        new_password: signup.shape.password.optional(),
+    })
+    .strict();
+
+export async function updateProfile(
+    id: string,
+    sessionId: string,
+    input: z.infer<typeof profileInput>,
+) {
+    const user = await User.findById(id).select("+password");
+    if (!user) throw new AppError("UNAUTHORIZED");
+    const { email, full_name, current_password, new_password } = input;
+    const sensitive = !!new_password || (email !== undefined && email !== user.email.toLowerCase());
+    if (!full_name && !email && !new_password) throw new AppError("BAD_REQUEST");
+    if (
+        sensitive &&
+        (!current_password ||
+            !user.password ||
+            !(await bcrypt.compare(current_password, user.password)))
+    )
+        throw new AppError("PASSWORD_INCORRECT");
+
+    const changes = {
+        ...(full_name && { full_name }),
+        ...(email && { email }),
+        ...(new_password && { password: await bcrypt.hash(new_password, 12) }),
+    };
+    try {
+        return await write(async (session) => {
+            const data = await User.findOneAndUpdate(
+                { _id: id, email: user.email, password: user.password },
+                { $set: changes },
+                { new: true, session, runValidators: true },
+            ).select(profile);
+            if (!data) throw new AppError("CONFLICT");
+            if (sensitive)
+                await Session.deleteMany({ user: id, _id: { $ne: sessionId } }).session(session);
+            return { data };
+        });
+    } catch (error) {
+        if (error instanceof Error && "code" in error && error.code === 11000)
+            throw new AppError("EMAIL_TAKEN");
+        throw error;
+    }
+}
+
 export async function login(input: z.infer<typeof credentials>, res: Response) {
     const user = await User.findOne({ email: input.email })
         .collation(collation)
@@ -149,6 +201,7 @@ export async function authorize(req: Request, res: Response, access: Access) {
     const user = await User.findById(claims.sub).select(profile);
     if (!user) throw new AppError("UNAUTHORIZED");
     res.locals.user = user;
+    res.locals.sessionId = claims.sid;
     const { can, build } = new AbilityBuilder(createMongoAbility);
     can("access", "signed");
     can("access", user.role);

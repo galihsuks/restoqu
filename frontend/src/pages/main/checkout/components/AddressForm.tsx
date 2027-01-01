@@ -66,7 +66,7 @@ export const AddressForm = ({ address, onClose }: { address?: Address; onClose: 
     <form onSubmit={onSubmit}>
       <RequestError error={error} />
       <Notice>{Object.values(errors)[0]?.message}</Notice>
-      <div className="grid gap-4 sm:grid-cols-2 mb-4">
+      <div className="grid gap-3 menu:gap-4 sm:grid-cols-2 mb-4">
         <RegionSelector
           label="Province"
           editing={editing}
@@ -94,7 +94,7 @@ export const AddressForm = ({ address, onClose }: { address?: Address; onClose: 
           }}
         />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 mb-4">
+      <div className="grid gap-3 menu:gap-4 sm:grid-cols-2 mb-4">
         <RegionSelector
           label="District"
           editing={editing}
@@ -123,7 +123,7 @@ export const AddressForm = ({ address, onClose }: { address?: Address; onClose: 
           }}
         />
       </div>
-      <div className="mb-5 grid gap-4">
+      <div className="mb-5 grid gap-3 menu:gap-4">
         {(editing || village) && (
           <Field label="Postal code">
             <Input required placeholder="12345" pattern="[0-9]{5}" {...register("kodepos")} />

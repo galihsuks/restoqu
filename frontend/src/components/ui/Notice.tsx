@@ -14,11 +14,13 @@ export const Notice = ({
   children ? (
     <p
       role={tone === "danger" ? "alert" : "status"}
-      className={"rounded-xl px-4 py-3 text-sm " + tones[tone]}
+      className={"rounded-xl px-4 py-3 text-xs menu:text-sm " + tones[tone]}
     >
       {children}
     </p>
   ) : null;
 export const EmptyState = ({ children }: { children: React.ReactNode }) => (
-  <div className="rounded-2xl bg-light px-5 py-8 text-center text-sm text-muted">{children}</div>
+  <div className="rounded-2xl bg-light px-5 py-6 menu:py-8 text-center text-xs menu:text-sm text-muted">
+    {children}
+  </div>
 );
