@@ -1,6 +1,11 @@
 import { z } from "zod";
 
 export const productSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^PRD-[0-9]{5,12}$/, "Use PRD- followed by 5 to 12 digits, e.g. PRD-00001."),
   name: z.string().trim().min(3),
   price: z.number().int().min(0).max(1e10),
   description: z.string().max(1000),

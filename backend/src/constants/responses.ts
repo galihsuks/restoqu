@@ -26,6 +26,8 @@ export const responses = {
     INVOICE_RETRIEVED: [200, "Here are the invoice details."],
     REGIONS_RETRIEVED: [200, "Regions retrieved successfully."],
     LOGS_RETRIEVED: [200, "Logs retrieved successfully."],
+    PRODUCT_CODE_TAKEN: [409, "This product code is already in use. Choose another code."],
+    PRODUCT_CODE_GENERATED: [200, "Product code generated successfully."],
     PRODUCT_CREATED: [201, "Product created successfully."],
     PRODUCT_UPDATED: [200, "Product updated successfully."],
     PRODUCT_DELETED: [200, "Product deleted successfully."],

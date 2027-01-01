@@ -7,6 +7,18 @@ export const Section = ({ children }: Content) => (
     <div className="space-y-6 py-8 menu:py-10">{children}</div>
   </Container>
 );
+export const Eyebrow = ({ children }: Content) => (
+  <div className="mb-2 flex items-center gap-2">
+    <span className="block bg-primary w-4 h-4 md:w-5 md:h-5 flex justify-center items-center rounded-full">
+      <img
+        className={"w-1.5 md:w-2 brightness-0 invert"}
+        src="/img/restoqu-logo-r.png"
+        alt="Home"
+      />
+    </span>
+    <p className="text-primary text-xs md:text-sm font-semibold">{children}</p>
+  </div>
+);
 export const Heading = ({ children }: Content) => (
   <h2 className="break-words font-display text-2xl leading-tight text-secondary menu:text-3xl">
     {children}

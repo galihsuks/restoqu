@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { imageUrl } from "@/utils/envReader";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useCatalogLabels } from "@/hooks/useCatalogLabels";
 import { useSearchParams } from "react-router-dom";
@@ -8,7 +9,7 @@ import { X, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/Notice";
 import { RequestError } from "@/components/ui/RequestError";
-import { Section, Heading } from "@/components/ui/Section";
+import { Section, Heading, Eyebrow } from "@/components/ui/Section";
 import { Hero } from "@/components/ui/Hero";
 import { Pagination } from "@/components/ui/Pagination";
 import { ProductGrid } from "@/components/shared/ProductCard";
@@ -24,6 +25,7 @@ export const ProductPage = () => {
   const tags = params.getAll("tags");
   const findProductParams = params.get("q") || undefined;
   const labels = useCatalogLabels();
+  const selectedCategory = labels.categoryItems.find((item) => item.name === category);
   const [mobileFilter, setMobileFilter] = useState(false);
   const showFilter = width >= 700 || mobileFilter;
   const setFilter = (key: string, value: string) => {
@@ -52,9 +54,13 @@ export const ProductPage = () => {
 
   return (
     <>
-      <Hero title="Food & drinks" eyebrow="Our menu" />
+      <Hero
+        title={selectedCategory?.name ?? "Food & drinks"}
+        eyebrow="Our menu"
+        src={imageUrl(selectedCategory?.image_url)}
+      />
       <Section>
-        <div className="grid items-start gap-7 menu:grid-cols-[12rem_minmax(0,1fr)]">
+        <div className="grid items-start gap-2 menu:gap-7 menu:grid-cols-[12rem_minmax(0,1fr)]">
           <aside className="space-y-4 menu:sticky menu:top-20 menu:max-h-[80svh] menu:overflow-y-auto">
             <div className="menu:hidden">
               <Button
@@ -66,7 +72,7 @@ export const ProductPage = () => {
                 Filters
               </Button>
             </div>
-            <div className={showFilter ? "space-y-5" : "hidden"}>
+            <div className={showFilter ? "space-y-5 mb-5" : "hidden"}>
               <RequestError error={labels.error} />
               {labels.loading ? (
                 <Loader />
@@ -90,6 +96,7 @@ export const ProductPage = () => {
             </div>
           </aside>
           <div className="min-w-0 space-y-6">
+            <Eyebrow>Menu</Eyebrow>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Heading>
                 {findProductParams ? "Results for “" + findProductParams + "”" : "Explore our menu"}

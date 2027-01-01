@@ -27,7 +27,7 @@ const ProductBadge = ({ tags }: { tags: Product["tags"] }) => {
 
 export const ProductCard = ({ item }: { item: Product }) => (
   <Link to={"/product/" + item._id} className="group min-w-0">
-    <div className="relative mb-3 aspect-square overflow-hidden rounded-2xl bg-light">
+    <div className="relative mb-2 menu:mb-3 aspect-square overflow-hidden rounded-2xl bg-light">
       <CatalogImage
         lazy
         file={item.image_url}
@@ -36,8 +36,10 @@ export const ProductCard = ({ item }: { item: Product }) => (
       />
       <ProductBadge tags={item.tags} />
     </div>
-    <h3 className="font-medium break-words group-hover:text-primary">{item.name}</h3>
-    <p className="mt-1 text-sm text-primary">{formatCurrency(item.price)}</p>
+    <h3 className="text-xs menu:text-sm font-medium break-words group-hover:text-primary">
+      {item.name}
+    </h3>
+    <p className="menu:mt-1 text-sm text-primary">{formatCurrency(item.price)}</p>
   </Link>
 );
 export const ProductGrid = ({

@@ -14,6 +14,19 @@ export const useProductDetailQuery = (id = "") =>
     enabled: !!id,
   });
 
+// Allocate once per form. Refocusing the tab must not consume another number.
+export const useProductCodeQuery = (enabled: boolean) =>
+  useQuery({
+    queryKey: ["newProductCode"],
+    queryFn: productApi.nextCode,
+    enabled,
+    retry: false,
+    gcTime: 0,
+    staleTime: Infinity,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
+  });
+
 const invalidateProducts = async () => {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: queryKeys.products }),

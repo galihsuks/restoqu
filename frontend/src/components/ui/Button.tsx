@@ -12,7 +12,7 @@ const variants: Record<Variant, string> = {
 type Options = { variant?: Variant; full?: boolean };
 const classes = ({ variant = "primary", full }: Options) =>
   [
-    "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:size-4",
+    "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs md:text-sm font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:size-4",
     variants[variant],
     full ? "w-full" : "w-fit",
   ].join(" ");

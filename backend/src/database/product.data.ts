@@ -43,7 +43,7 @@ export const products = [
         tags: ["Cold", "Sweet", "Favorite"],
         description: "Espresso, fresh milk, and palm sugar syrup served over ice.",
         image_url:
-            "https://images.unsplash.com/photo-1461023058943-48dbf94545d7?auto=format&fit=crop&w=1000&q=80",
+            "https://k1r76.upcloudobjects.com/live/images/img-news/1640397625_61c67b39d1f57.jpg",
     },
     {
         name: "Caffe Latte",
@@ -68,7 +68,8 @@ export const products = [
         category: "Drinks",
         price: 18000,
         tags: ["Cold", "Healthy", "Vegan"],
-        description: "Freshly squeezed orange juice with pulp, served over ice with no added sugar.",
+        description:
+            "Freshly squeezed orange juice with pulp, served over ice with no added sugar.",
         image_url:
             "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=1000&q=80",
     },

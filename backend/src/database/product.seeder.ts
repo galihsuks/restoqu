@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { Category, Product, Tag } from "../modules/catalog/catalog.model.js";
+import { nextProductCode } from "../modules/catalog/productCode.js";
 import { productInput } from "../modules/catalog/catalog.service.js";
 import { logger } from "../modules/log/logger.js";
 import { connect } from "./connect.js";
@@ -46,12 +47,37 @@ async function seedProducts() {
     });
 
     await Product.init();
+    const missingCode = { $or: [{ code: null }, { code: "" }] };
+    let backfilled = 0;
+    for await (const item of Product.find(missingCode).select("_id").sort({ _id: 1 }).cursor()) {
+        const result = await Product.updateOne(
+            { _id: item._id, ...missingCode },
+            { $set: { code: await nextProductCode() } },
+            { timestamps: false },
+        );
+        backfilled += result.modifiedCount;
+    }
+    logger.info({ module: "products" }, "Assigned codes to " + backfilled + " existing products.");
+
     let inserted = 0;
     for (const row of rows) {
+        if (row.name === "Iced Palm Sugar Latte") {
+            await Product.updateOne(
+                {
+                    name: row.name,
+                    image_url:
+                        "https://images.unsplash.com/photo-1461023058943-48dbf94545d7?auto=format&fit=crop&w=1000&q=80",
+                },
+                { $set: { image_url: row.image_url } },
+                { collation },
+            );
+        }
+        if (await Product.exists({ name: row.name }).collation(collation)) continue;
+        const code = await nextProductCode();
         const now = new Date();
         const result = await Product.updateOne(
             { name: row.name },
-            { $setOnInsert: { ...row, createdAt: now, updatedAt: now } },
+            { $setOnInsert: { ...row, code, createdAt: now, updatedAt: now } },
             { upsert: true, timestamps: false, collation },
         );
         inserted += result.upsertedCount;

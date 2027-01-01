@@ -22,7 +22,7 @@ export const Hero = ({
   <header
     className={
       "relative isolate flex items-center overflow-hidden bg-secondary pt-24 text-surface " +
-      (children ? "min-h-[70svh] pb-16" : "min-h-64 pb-8")
+      (children ? "min-h-[70svh] pb-16" : "min-h-64 pb-16")
     }
   >
     <img
@@ -42,10 +42,12 @@ export const Hero = ({
     />
     <div className="absolute inset-0 -z-10 bg-linear-to-r from-dark/90 to-dark/40" />
     <Container>
-      <div className="max-w-xl space-y-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">{eyebrow}</p>
-        <h1 className="font-display text-4xl leading-tight menu:text-5xl">{title}</h1>
-        {children}
+      <div className={`px-5 ${children ? "" : "flex justify-center"}`}>
+        <div className={`max-w-xl ${children ? "space-y-5" : "space-y-2"}`}>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em]">{eyebrow}</p>
+          <h1 className="font-display text-4xl leading-tight menu:text-5xl">{title}</h1>
+          {children}
+        </div>
       </div>
     </Container>
   </header>

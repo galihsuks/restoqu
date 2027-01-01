@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { writeFile, unlink } from "node:fs/promises";
 import { logger } from "../log/logger.js";
 import { z } from "zod";
-import { Product, Tag, Category } from "./catalog.model.js";
+import { nextProductCode } from "./productCode.js";
+import { Product, Tag, Category, productCodePattern } from "./catalog.model.js";
 import { AppError, found } from "../../constants/responses.js";
 import { paging, keywords, offset, pagination, search, text } from "../../utils/pagination.js";
 
@@ -23,6 +24,7 @@ export const imageLinkSchema = z
     }, "Enter an HTTP or HTTPS image URL without credentials.");
 
 export const productInput = z.object({
+    code: z.string().trim().toUpperCase().regex(productCodePattern).optional(),
     name: text.min(3),
     image_url: imageLinkSchema.optional(),
     price: z.coerce.number().int().min(0).max(1e10),
@@ -47,7 +49,7 @@ export async function listProducts(q: z.infer<typeof productQuery>) {
     const category = q.category ? await label(Category, q.category) : undefined;
     if (q.category && !category) return { data: [], pagination: pagination(q, 0) };
     const filter = {
-        name: search(q.keywords),
+        ...(q.keywords && { $or: [{ name: search(q.keywords) }, { code: search(q.keywords) }] }),
         ...(category && { category }),
         ...(q.tags && {
             tags: { $in: (await Tag.find({ name: { $in: names(q.tags) } })).map((t) => t._id) },
@@ -101,6 +103,7 @@ export async function saveProduct(
     const { category, tags, clear_tags, image_url, ...fields } = input;
     if (file && image_url) throw new AppError("BAD_REQUEST");
     product.set(fields);
+    if (!product.code) product.code = await nextProductCode();
     if (category) product.set("category", found(await label(Category, category)));
     if (clear_tags === "true") product.set("tags", []);
     else if (tags) {
@@ -115,6 +118,9 @@ export async function saveProduct(
         return { data: await product.save() };
     } catch (error) {
         if (image) await unlink("public/images/products/" + image).catch(() => undefined);
+        if (error instanceof Error && "code" in error && error.code === 11000) {
+            throw new AppError("PRODUCT_CODE_TAKEN");
+        }
         throw error;
     }
 }

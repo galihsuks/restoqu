@@ -4,6 +4,8 @@ import type { Product, ProductDetail, ProductListQuery } from "@/interfaces/prod
 import type { ProductValues } from "@/schemas/productSchema";
 
 export const productApi = {
+  nextCode: async () =>
+    (await api.post<ApiResponse<{ code: string }>>("/products/next-code")).data.data.code,
   index: async (params: ProductListQuery) =>
     (await api.get<Page<Product>>("/products", { params })).data,
   detail: async (id: string) =>

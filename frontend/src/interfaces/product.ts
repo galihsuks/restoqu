@@ -3,6 +3,7 @@ export interface Label {
 }
 export interface Product extends Label {
   _id: string;
+  code?: string;
   description?: string;
   price: number;
   image_url?: string;

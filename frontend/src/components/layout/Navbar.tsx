@@ -29,7 +29,7 @@ export const Navbar = () => {
       }
     >
       <Container>
-        <div className="flex min-h-16 items-center gap-3 text-sm menu:gap-6">
+        <div className="flex min-h-14 menu:min-h-16 items-center gap-4 text-sm menu:gap-6">
           <Link to="/">
             <img
               className="hidden h-7 menu:block"
@@ -37,7 +37,7 @@ export const Navbar = () => {
               alt="Restoqu home"
             />
             <img
-              className={"w-6 menu:hidden " + (scrolled ? "" : "brightness-0 invert")}
+              className={"w-4 menu:hidden " + (scrolled ? "" : "brightness-0 invert")}
               src="/img/restoqu-logo-r.png"
               alt="Home"
             />
@@ -45,7 +45,7 @@ export const Navbar = () => {
           <Link className="ml-auto hidden menu:block hover:underline" to="/">
             Home
           </Link>
-          <Link className="hover:underline" to="/product">
+          <Link className="hidden menu:block hover:underline" to="/product">
             Menu
           </Link>
           <form
@@ -60,15 +60,15 @@ export const Navbar = () => {
               aria-label="Search menu"
               name="q"
               maxLength={100}
-              className="min-w-0 flex-1 py-1 outline-none placeholder:text-current/80"
+              className="text-xs menu:text-sm min-w-0 flex-1 py-1 outline-none placeholder:text-current/80"
               placeholder="Search"
             />
             <button aria-label="Search" className="cursor-pointer p-1">
-              <Search size={17} />
+              <Search className="size-4" />
             </button>
           </form>
           <Link to="/cart" className="relative" aria-label={"Cart, " + count + " items"}>
-            <ShoppingCart size={20} />
+            <ShoppingCart className="size-4 md:size-5" />
             {count > 0 && (
               <span className="absolute -right-2 -top-2 rounded-full bg-primary px-1 text-[10px] text-surface">
                 {count}
@@ -80,7 +80,7 @@ export const Navbar = () => {
             to={session ? "/account" : "/login"}
             state={session ? undefined : loginState}
           >
-            <UserRound size={20} />
+            <UserRound className="size-4 md:size-5" />
           </Link>
         </div>
       </Container>

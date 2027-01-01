@@ -1,3 +1,4 @@
+import { nextProductCode } from "./productCode.js";
 import multer from "multer";
 import { z } from "zod";
 import { route } from "../../utils/route.js";
@@ -20,6 +21,7 @@ const empty = z.object({});
 const named = z.object({ name: text });
 const product = z.object({
     _id: z.string(),
+    code: z.string().optional(),
     name: text,
     price: z.number(),
     image_url: z.string().optional(),
@@ -30,6 +32,15 @@ route("get", "/products", "public", "PRODUCT_RETRIEVED", productQuery, listProdu
     paged: true,
     output: product.array(),
 });
+route(
+    "post",
+    "/products/next-code",
+    "admin",
+    "PRODUCT_CODE_GENERATED",
+    empty,
+    async () => ({ data: { code: await nextProductCode() } }),
+    { output: z.object({ code: z.string() }) },
+);
 route("get", "/products/:id", "public", "PRODUCT_RETRIEVED", empty, (_, c) => detail(c.id), {
     output: z.object({ product, products: product.array() }),
 });

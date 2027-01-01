@@ -17,3 +17,11 @@
   --color-danger: #ab3036;
   --breakpoint-menu: 43.75rem;
 }
+
+@utility scrollbar-hide {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

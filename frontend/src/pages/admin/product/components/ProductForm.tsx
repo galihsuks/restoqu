@@ -14,7 +14,15 @@ import { Notice } from "@/components/ui/Notice";
 import { ImageField } from "@/components/shared/ImageField";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-export const ProductForm = ({ product, labels }: { product?: Product; labels: CatalogLabels }) => {
+export const ProductForm = ({
+  product,
+  labels,
+  initialCode,
+}: {
+  initialCode: string;
+  product?: Product;
+  labels: CatalogLabels;
+}) => {
   const navigate = useNavigate();
   const save = useSaveProductMutation();
   const {
@@ -26,6 +34,7 @@ export const ProductForm = ({ product, labels }: { product?: Product; labels: Ca
   } = useForm({
     resolver: zodResolver(productSchema),
     defaultValues: {
+      code: initialCode,
       name: product?.name ?? "",
       price: product?.price ?? 0,
       description: product?.description ?? "",
@@ -42,6 +51,7 @@ export const ProductForm = ({ product, labels }: { product?: Product; labels: Ca
   const [image, setImage] = useState<File | string>();
   const error =
     errorMessage(save.error) ||
+    errors.code?.message ||
     errors.name?.message ||
     errors.price?.message ||
     errors.category?.message ||
@@ -65,6 +75,15 @@ export const ProductForm = ({ product, labels }: { product?: Product; labels: Ca
       <Notice>{error}</Notice>
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="min-w-0 space-y-5">
+          <Field label="Product code">
+            <Input
+              required
+              maxLength={16}
+              className="uppercase"
+              placeholder="PRD-00001"
+              {...register("code")}
+            />
+          </Field>
           <Field label="Name">
             <Input required {...register("name")} />
           </Field>

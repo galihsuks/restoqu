@@ -4,7 +4,8 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { formatCurrency } from "@/utils/currencyFormatter";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useProductListQuery, useDeleteProductMutation } from "@/api/product/productQuery";
-import { ButtonLink, IconButton } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Field";
+import { Button, ButtonLink, IconButton } from "@/components/ui/Button";
 import { Notice, EmptyState } from "@/components/ui/Notice";
 import { RequestError } from "@/components/ui/RequestError";
 import { AdminHeading } from "@/components/ui/Section";
@@ -50,6 +51,25 @@ export const AdminProductPage = () => {
           Add product
         </ButtonLink>
       </AdminHeading>
+      <form
+        className="mb-4 flex max-w-md gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const q = String(new FormData(event.currentTarget).get("q") ?? "").trim();
+          setParams(q ? { q } : {});
+        }}
+      >
+        <Input
+          key={params.get("q")}
+          type="search"
+          name="q"
+          maxLength={100}
+          aria-label="Search by name or code"
+          placeholder="Search by name or code"
+          defaultValue={params.get("q") ?? ""}
+        />
+        <Button type="submit">Search</Button>
+      </form>
       <ConfirmDialog
         danger
         busy={remove.isPending}
@@ -63,13 +83,14 @@ export const AdminProductPage = () => {
       {query.isPending ? (
         <Loader />
       ) : products.length ? (
-        <AdminTable columns={["No.", "Image", "Name", "Price", "Category", "Actions"]}>
+        <AdminTable columns={["No.", "Image", "Code", "Name", "Price", "Category", "Actions"]}>
           {products.map((item, index) => (
             <tr key={item._id}>
               <td>{index + 1 + (page - 1) * 10}</td>
               <td>
                 <Thumbnail file={item.image_url} name={item.name} />
               </td>
+              <td className="whitespace-nowrap">{item.code ?? "—"}</td>
               <td>
                 <p className="font-medium">{item.name}</p>
                 <p className="max-w-xs truncate text-xs text-muted">{item.description}</p>

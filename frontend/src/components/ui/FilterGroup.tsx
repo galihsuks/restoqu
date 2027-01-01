@@ -1,4 +1,3 @@
-
 export const FilterGroup = ({
   title,
   options,
@@ -12,10 +11,11 @@ export const FilterGroup = ({
   multiple?: boolean;
   onChange: (name: string, checked: boolean) => void;
 }) => (
-  <fieldset className="space-y-1">
-    <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
+  <fieldset className="space-y-0.5 menu:space-y-1">
+    <legend className="mb-2 text-[11px] menu:text-xs font-semibold uppercase tracking-wider text-muted">
       {title}
     </legend>
+    <div className="bg-primary w-full h-[2px]"></div>
     {!options.length && <p className="text-sm text-muted">No {title.toLowerCase()} yet.</p>}
     {(multiple ? options : ["", ...options]).map((name) => (
       <label

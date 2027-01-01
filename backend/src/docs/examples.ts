@@ -5,7 +5,13 @@ const user = { _id, full_name: "Maya Putri", email: "maya@example.com", role: "u
 const login = { email: user.email, password: "sample-password" };
 const session = { user, token: "example-access-token" };
 const named = { name: "Dessert" };
-const product = { name: "Chocolate cake", price: 25000, category: named.name, tags: ["Favorit"] };
+const product = {
+    code: "PRD-00001",
+    name: "Chocolate cake",
+    price: 25000,
+    category: named.name,
+    tags: ["Favorit"],
+};
 const menu = { ...product, _id, category: named, tags: [{ name: "Favorit" }] };
 const address = {
     nama: "Home",
@@ -51,6 +57,8 @@ export const examples: Record<Code, unknown> = {
     FORBIDDEN: null,
     NOT_FOUND: null,
     CONFLICT: null,
+    PRODUCT_CODE_TAKEN: null,
+    PRODUCT_CODE_GENERATED: { code: product.code },
     INVALID_IMAGE: null,
     INTERNAL_SERVER_ERROR: null,
     UNAVAILABLE: null,

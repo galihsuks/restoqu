@@ -49,7 +49,9 @@ export const ProductDetailPage = () => {
               />
               <div className="space-y-4">
                 <Heading>{product.name}</Heading>
-                <p className="break-all text-xs text-muted">Product code: {product._id}</p>
+                {product.code && (
+                  <p className="break-all text-xs text-muted">Product code: {product.code}</p>
+                )}
                 <Notice tone="success">In stock</Notice>
                 <p className="text-muted">{product.description}</p>
                 <p className="text-2xl font-semibold text-primary">

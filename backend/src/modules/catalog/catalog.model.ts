@@ -10,11 +10,22 @@ const named = (withImage = false) =>
     );
 export const Category = model("Category", named(true));
 export const Tag = model("Tag", named());
+// The sparse index allows legacy products to coexist until the product seeder backfills them.
+export const productCodePattern = /^PRD-[0-9]{5,12}$/;
 export const Product = model(
     "Product",
     new Schema(
         {
             name: { type: String, required: true },
+            code: {
+                type: String,
+                required: true,
+                unique: true,
+                sparse: true,
+                trim: true,
+                uppercase: true,
+                match: productCodePattern,
+            },
             description: String,
             price: { type: Number, required: true },
             image_url: String,

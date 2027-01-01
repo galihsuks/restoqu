@@ -6,7 +6,7 @@ import { useProductListQuery } from "@/api/product/productQuery";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/Notice";
 import { RequestError } from "@/components/ui/RequestError";
-import { Section, Heading } from "@/components/ui/Section";
+import { Section, Heading, Eyebrow } from "@/components/ui/Section";
 import { Hero } from "@/components/ui/Hero";
 import { ProductGrid } from "@/components/shared/ProductCard";
 import { Loader } from "@/components/ui/Loader";
@@ -23,7 +23,7 @@ export const HomePage = () => {
   return (
     <>
       <Hero title="A table for every taste">
-        <p className="max-w-sm border-l-2 border-accent pl-4">
+        <p className="text-xs md:text-sm max-w-sm border-l-2 border-accent pl-4">
           Share a meal with the people you love, from the first bite to the last spoonful.
         </p>
         <ButtonLink to="/product" variant="light">
@@ -32,6 +32,7 @@ export const HomePage = () => {
         </ButtonLink>
       </Hero>
       <Section>
+        <Eyebrow>Categories</Eyebrow>
         <Heading>Browse by category</Heading>
         <RequestError error={labels.error} />
         {labels.loading ? (
@@ -39,12 +40,12 @@ export const HomePage = () => {
         ) : !labels.error && !labels.categories.length ? (
           <EmptyState>No categories yet.</EmptyState>
         ) : (
-          <div className="flex snap-x gap-3 overflow-x-auto pb-2">
+          <div className="flex snap-x gap-3 overflow-x-auto scrollbar-hide pb-2">
             {labels.categoryItems.map((item) => (
               <Link
                 key={item._id}
                 to={"/product?category=" + encodeURIComponent(item.name)}
-                className="group relative isolate flex min-h-28 min-w-40 flex-1 snap-start items-center justify-center overflow-hidden rounded-2xl bg-secondary p-4 text-center font-medium text-surface"
+                className="group relative isolate flex min-w-53 flex-1 snap-start items-center overflow-hidden rounded-2xl bg-secondary px-7 py-6 font-medium text-surface"
               >
                 {item.image_url && (
                   <CatalogImage
@@ -60,7 +61,10 @@ export const HomePage = () => {
           </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-7">
-          <Heading>{featured.length ? "Featured menu" : "Explore the menu"}</Heading>
+          <div>
+            <Eyebrow>Menu</Eyebrow>
+            <Heading>{featured.length ? "Featured menu" : "Explore the menu"}</Heading>
+          </div>
           <ButtonLink to="/product" variant="outline">
             Full menu
             <ArrowRight />
