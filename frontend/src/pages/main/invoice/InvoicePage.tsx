@@ -1,6 +1,6 @@
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { formatDate, formatDateInv } from "@/utils/dateFormatter";
-import { formatCurrency } from "@/utils/currencyFormatter";
+import { PaymentSummary } from "@/components/shared/PaymentSummary";
 import { useParams } from "react-router-dom";
 import { errorMessage } from "@/api/apiError";
 import { useAuthStore } from "@/store/authStore";
@@ -41,11 +41,17 @@ export const InvoicePage = () => {
             </p>
             <div className="grid items-start gap-6 menu:grid-cols-2">
               <Panel>
-                <div>
-                  <p className="text-xs menu:text-sm text-muted">Invoice total</p>
-                  <Heading>{formatCurrency(invoice.total)}</Heading>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Heading>Payment</Heading>
+                  <OrderStatusBadge order={invoice.order} />
                 </div>
-                <OrderStatusBadge order={invoice.order} />
+                <PaymentSummary
+                  items={invoice.order.order_items}
+                  subtotal={invoice.sub_total}
+                  fee={invoice.delivery_fee}
+                  total={invoice.total}
+                  totalLabel="Invoice total"
+                />
                 <div>
                   <p className="text-xs menu:text-sm text-muted">Virtual account number</p>
                   <p className="text-lg menu:text-xl font-semibold">0001234567</p>

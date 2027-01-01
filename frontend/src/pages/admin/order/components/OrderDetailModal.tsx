@@ -1,3 +1,4 @@
+import { PaymentSummary } from "@/components/shared/PaymentSummary";
 import type { Order } from "@/interfaces/order";
 import { useState } from "react";
 import { useUpdateStatusMutation } from "@/api/order/orderQuery";
@@ -66,6 +67,11 @@ export const OrderDetailModal = ({
           <OrderDetails
             items={orderSelected.order_items}
             address={orderSelected.delivery_address}
+          />
+          <PaymentSummary
+            items={orderSelected.order_items}
+            fee={orderSelected.delivery_fee}
+            total={orderSelected.total_payment}
           />
           <ButtonLink to={"/invoice/" + orderSelected._id}>
             Invoice

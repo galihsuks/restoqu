@@ -48,6 +48,9 @@ export const Navbar = () => {
           <Link className="hidden menu:block hover:underline" to="/product">
             Menu
           </Link>
+          <Link className="text-xs menu:text-sm hover:underline" to="/about">
+            About
+          </Link>
           <form
             className="flex min-w-0 flex-1 items-center border-b border-current menu:ml-auto menu:max-w-44"
             onSubmit={(event) => {

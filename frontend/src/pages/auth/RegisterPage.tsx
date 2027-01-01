@@ -29,27 +29,25 @@ export const RegisterPage = () => {
   );
 
   return (
-    <>
-      <AuthForm
-        registering
-        onSubmit={onSubmit}
-        busy={mutation.isPending}
-        error={error || undefined}
-      >
-        <Field label="Full name">
-          <Input placeholder="Full Name" required autoComplete="name" {...register("full_name")} />
-        </Field>
-        <Field label="Email">
-          <Input
-            placeholder="Email"
-            required
-            type="email"
-            autoComplete="email"
-            {...register("email")}
-          />
-        </Field>
-        <PasswordField field={register("password")} />
-      </AuthForm>
-    </>
+    <AuthForm registering onSubmit={onSubmit} busy={mutation.isPending} error={error || undefined}>
+      <Field label="Full name">
+        <Input
+          placeholder="Your full name"
+          required
+          autoComplete="name"
+          {...register("full_name")}
+        />
+      </Field>
+      <Field label="Email">
+        <Input
+          placeholder="you@example.com"
+          required
+          type="email"
+          autoComplete="email"
+          {...register("email")}
+        />
+      </Field>
+      <PasswordField autoComplete="new-password" field={register("password")} />
+    </AuthForm>
   );
 };

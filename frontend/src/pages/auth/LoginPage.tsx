@@ -24,20 +24,18 @@ export const LoginPage = () => {
   const onSubmit = handleSubmit((values) => mutation.mutate(values));
 
   return (
-    <>
-      <AuthForm onSubmit={onSubmit} busy={mutation.isPending} error={error || undefined}>
-        {!isDirty && state?.message && <Notice tone="success">{state.message}</Notice>}
-        <Field label="Email">
-          <Input
-            placeholder="Email"
-            required
-            type="email"
-            autoComplete="email"
-            {...register("email")}
-          />
-        </Field>
-        <PasswordField field={register("password")} />
-      </AuthForm>
-    </>
+    <AuthForm onSubmit={onSubmit} busy={mutation.isPending} error={error || undefined}>
+      {!isDirty && state?.message && <Notice tone="success">{state.message}</Notice>}
+      <Field label="Email">
+        <Input
+          placeholder="you@example.com"
+          required
+          type="email"
+          autoComplete="email"
+          {...register("email")}
+        />
+      </Field>
+      <PasswordField autoComplete="current-password" field={register("password")} />
+    </AuthForm>
   );
 };

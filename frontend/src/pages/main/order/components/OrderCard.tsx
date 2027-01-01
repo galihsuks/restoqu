@@ -1,7 +1,7 @@
 import type { Order } from "@/interfaces/order";
 import { useState } from "react";
 import { formatDate } from "@/utils/dateFormatter";
-import { formatCurrency } from "@/utils/currencyFormatter";
+import { PaymentSummary } from "@/components/shared/PaymentSummary";
 import { ButtonLink } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Section";
 import { OrderStatusBadge } from "@/components/ui/OrderStatusBadge";
@@ -20,20 +20,17 @@ export const OrderCard = ({ order }: { order: Order }) => {
             Order #{String(order.order_number).padStart(5, "0")}
           </h3>
           <p className="text-[11px] menu:text-xs text-muted">
-            {date.date} · {date.time}
+            {date.date} · {date.time} · {count} {count === 1 ? "item" : "items"}
           </p>
         </div>
         <OrderStatusBadge order={order} />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
-        <p className="text-xs menu:text-sm text-muted">
-          {count} {count === 1 ? "item" : "items"}
-        </p>
-        <p className="text-base menu:text-lg font-semibold text-primary">
-          {formatCurrency(order.total_payment)}
-        </p>
-      </div>
       {expanded && <OrderDetails address={order.delivery_address} items={order.order_items} />}
+      <PaymentSummary
+        items={order.order_items}
+        fee={order.delivery_fee}
+        total={order.total_payment}
+      />
       <div className="flex flex-wrap justify-between gap-2">
         <button
           type="button"

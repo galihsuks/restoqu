@@ -15,7 +15,7 @@ export const ProtectedRoute = ({ role }: { role?: Role | "guest" }) => {
     const target = location.state?.returnTo;
     const valid =
       typeof target === "string" &&
-      /^\/(?:product|cart|checkout|account|order|invoice)?(?:[?#]|$)|^\/(?:product|invoice)\//i.test(
+      /^\/(?:about|product|cart|checkout|account|order|invoice)?(?:[?#]|$)|^\/(?:product|invoice)\//i.test(
         target,
       );
     if (user.role === "admin") return <Navigate to="/admin/product" replace />;

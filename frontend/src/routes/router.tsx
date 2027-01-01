@@ -7,6 +7,10 @@ import { Loader } from "@/components/ui/Loader";
 import { ErrorPage } from "@/components/templates/ErrorPage";
 import { ProtectedRoute } from "./ProtectedRoute";
 
+const About = lazy(() =>
+  import("@/pages/main/about/AboutPage").then((module) => ({ default: module.AboutPage })),
+);
+
 const Home = lazy(() =>
   import("@/pages/main/home/HomePage").then((module) => ({ default: module.HomePage })),
 );
@@ -86,6 +90,7 @@ export const appRouter = createBrowserRouter([
         element: <MainLayout />,
         children: [
           { index: true, element: <Home /> },
+          { path: "about", element: <About /> },
           { path: "product", element: <Product /> },
           { path: "product/:id", element: <ProductDetail /> },
           {

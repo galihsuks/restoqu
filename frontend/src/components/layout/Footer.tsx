@@ -7,9 +7,10 @@ export const Footer = () => {
   const session = useAuthStore((state) => state.session);
   return (
     <footer className="mt-auto border-t border-line py-6 text-center text-xs menu:text-sm">
-      <nav className="flex justify-center gap-6 text-primary">
+      <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2 px-4 text-primary">
         <Link to="/">Home</Link>
         <Link to="/product">Menu</Link>
+        <Link to="/about">About</Link>
         <Link to={session ? "/account" : "/login"} state={session ? undefined : loginState}>
           {session ? "Account" : "Log in"}
         </Link>
